@@ -232,6 +232,20 @@ func (t *TextureAtlas) Unload() {
 	lt.Unload()
 }
 
+// Export writes the atlas texture to an image file, for debugging. The atlas
+// is a plain texture (not a render target), so it is not flipped.
+func (t *TextureAtlas) Export(path string) error {
+	if !t.Texture.IsValid() {
+		return fmt.Errorf("texture atlas: no texture to export to %s", path)
+	}
+	img := LoadImageFromTexture(t.Texture)
+	defer UnloadImage(img)
+	if !ExportImage(img, path) {
+		return fmt.Errorf("texture atlas: failed to export to %s", path)
+	}
+	return nil
+}
+
 func (t *TextureAtlas) GetItem(id int) TextureAtlasItem {
 	return TextureAtlasItem{
 		Texture: &t.Texture,
@@ -285,7 +299,7 @@ func LoadImageAtlasGrid(width, height int, tileSize vector2.Int, fileNames ...st
 		images[i] = LoadImage(fileNames[i])
 	}
 
-	columns := width / tileSize.X
+	grid := AtlasGrid{Cell: tileSize, Columns: width / tileSize.X, Count: len(images)}
 	atlasImage := GenImageColor(width, height, Blank)
 	atlasAtlas := make([]rect2.Float32, len(images))
 	for i, img := range images {
@@ -294,8 +308,7 @@ func LoadImageAtlasGrid(width, height int, tileSize vector2.Int, fileNames ...st
 				"LoadImageAtlasGrid: %s is %dx%d, expected uniform tile %v",
 				fileNames[i], img.Width, img.Height, tileSize)
 		}
-		cell := vector2.MakeInt(i%columns, i/columns)
-		rect := rect2.MakeFloat32(cell.ToFloat32().ScaleByVectorI(tileSize), tileSize.ToFloat32())
+		rect := grid.Rect(i)
 		atlasAtlas[i] = rect
 		img.DrawDef(&atlasImage, rect)
 	}
@@ -317,4 +330,94 @@ func LoadTextureAtlasGrid(width, height int, tileSize vector2.Int, fileNames ...
 
 func LoadTextureAtlasGridSeq(width, height int, tileSize vector2.Int, fileNames iter.Seq[string]) (TextureAtlas, error) {
 	return LoadTextureAtlasGrid(width, height, tileSize, slices.Collect(fileNames)...)
+}
+
+// AtlasGrid is a grid of Count cells of Cell size in an atlas, Columns in a
+// row, from Origin on: cell i is at Origin + (i%Columns, i/Columns) * Cell.
+type AtlasGrid struct {
+	Origin  vector2.Int
+	Cell    vector2.Int
+	Columns int
+	Count   int
+}
+
+// Rect is the rect of cell i.
+func (g AtlasGrid) Rect(i int) rect2.Float32 {
+	xy := g.Origin.Add(vector2.MakeIndex(i, g.Columns).MulByVector(g.Cell))
+	return rect2.MakeFloat32(xy, g.Cell)
+}
+
+// AtlasGrids lays out tile sets of loaded textures in an atlas Width pixels
+// wide, a grid per set: the cell of a set is the size of its largest tile,
+// every grid starts on a new row of its own cell size, the rest of its last
+// row stays empty. The layout needs no GL; LoadImage/LoadTexture copy the
+// tiles, each centered in its cell.
+type AtlasGrids struct {
+	Width  int
+	Grids  []AtlasGrid
+	sets   [][]TextureAtlasItem
+	height int
+}
+
+// Add places the grid of set below the previous ones.
+func (a *AtlasGrids) Add(set []TextureAtlasItem) (AtlasGrid, error) {
+	var cell vector2.Int
+	for _, t := range set {
+		cell = vector2.Max(cell, t.Rect.Size.ToInt())
+	}
+	if cell.X <= 0 || cell.Y <= 0 {
+		return AtlasGrid{}, fmt.Errorf("atlas grid: the set is empty (%d tiles of %v)", len(set), cell)
+	}
+	if cell.X > a.Width {
+		return AtlasGrid{}, fmt.Errorf("atlas grid: the set is wider (%d) than the atlas (%d)", cell.X, a.Width)
+	}
+	cols := a.Width / cell.X
+	g := AtlasGrid{Origin: vector2.MakeInt(0, a.height), Cell: cell, Columns: cols, Count: len(set)}
+	a.height += (len(set) + cols - 1) / cols * cell.Y
+	a.Grids = append(a.Grids, g)
+	a.sets = append(a.sets, set)
+	return g, nil
+}
+
+// Size is the pixel size of the atlas.
+func (a *AtlasGrids) Size() vector2.Int {
+	return vector2.MakeInt(a.Width, max(a.height, 1))
+}
+
+// LoadImage draws the tiles into an atlas image; Atlas are the rects of the
+// tiles in set order.
+func (a *AtlasGrids) LoadImage() ImageAtlas {
+	size := a.Size()
+	img := GenImageColor(size.X, size.Y, Blank)
+	var rects []rect2.Float32
+
+	// the textures the tiles are cut from, read back once each
+	images := map[*Texture2D]Image{}
+	defer func() {
+		for _, src := range images {
+			UnloadImage(src)
+		}
+	}()
+
+	for gi, set := range a.sets {
+		g := a.Grids[gi]
+		for i, tile := range set {
+			src, ok := images[tile.Texture]
+			if !ok {
+				src = LoadImageFromTexture(*tile.Texture)
+				images[tile.Texture] = src
+			}
+			rect := tile.Rect.Pivot(AnchorCenter, g.Rect(i).Center()).Floor()
+			ImageDrawImagePro(&img, src, tile.Rect, rect, vector2.Zero[float32](), 0, White)
+			rects = append(rects, rect)
+		}
+	}
+	return ImageAtlas{Image: img, Atlas: rects}
+}
+
+// LoadTexture is LoadImage uploaded to a texture.
+func (a *AtlasGrids) LoadTexture() TextureAtlas {
+	ia := a.LoadImage()
+	defer ia.Unload()
+	return TextureAtlas{Texture: LoadTextureFromImage(ia.Image), Atlas: ia.Atlas}
 }
