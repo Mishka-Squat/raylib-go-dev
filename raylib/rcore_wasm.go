@@ -5,9 +5,9 @@ import (
 	"unsafe"
 
 	wasm "github.com/BrownNPC/wasm-ffi-go"
-	"github.com/Mishka-Squat/gamemath/rect2"
-	"github.com/Mishka-Squat/gamemath/vector2"
-	"github.com/Mishka-Squat/gamemath/vector3"
+	"gamemath/rect2"
+	"gamemath/vector2"
+	"gamemath/vector3"
 	"github.com/Mishka-Squat/goex/image/colorex"
 	"golang.org/x/exp/constraints"
 )

@@ -4,8 +4,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/Mishka-Squat/gamemath/rect2"
-	"github.com/Mishka-Squat/gamemath/vector2"
+	"gamemath/rect2"
+	"gamemath/vector2"
 )
 
 func atlasTestSet(n int, w, h float32) []TextureAtlasItem {

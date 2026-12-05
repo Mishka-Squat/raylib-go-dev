@@ -3,7 +3,7 @@
 package rl
 
 import (
-	"github.com/Mishka-Squat/gamemath/vector3"
+	"gamemath/vector3"
 )
 
 // GetCameraForward - Returns the cameras forward vector (normalized)
