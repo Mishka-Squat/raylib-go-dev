@@ -1,7 +1,7 @@
 package main
 
 import (
-	"github.com/Mishka-Squat/gamemath/vector2"
+	"gamemath/vector2"
 	"github.com/Mishka-Squat/raylib-go/physics"
 	rl "github.com/Mishka-Squat/raylib-go/raylib"
 )

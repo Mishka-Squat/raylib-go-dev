@@ -16,7 +16,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/Mishka-Squat/gamemath/vector2"
+	"gamemath/vector2"
 	rl "github.com/Mishka-Squat/raylib-go/raylib"
 )
 

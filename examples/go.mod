@@ -3,7 +3,6 @@ module examples
 go 1.26
 
 require (
-	github.com/Mishka-Squat/gamemath v0.1.1
 	github.com/Mishka-Squat/goex v0.1.1
 	github.com/Mishka-Squat/raylib-go/easings v0.0.0-20260220111826-0920877398a5
 	github.com/Mishka-Squat/raylib-go/physics v0.0.0-20260220111826-0920877398a5

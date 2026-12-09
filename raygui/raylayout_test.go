@@ -3,8 +3,8 @@ package raygui_test
 import (
 	"testing"
 
-	. "github.com/Mishka-Squat/gamemath/test"
-	"github.com/Mishka-Squat/gamemath/vector2"
+	. "gamemath/test"
+	"gamemath/vector2"
 	rg "github.com/Mishka-Squat/raylib-go/raygui"
 	rl "github.com/Mishka-Squat/raylib-go/raylib"
 )

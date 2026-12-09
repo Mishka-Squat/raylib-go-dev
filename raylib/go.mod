@@ -4,7 +4,6 @@ go 1.27
 
 require (
 	github.com/BrownNPC/wasm-ffi-go v1.3.0
-	github.com/Mishka-Squat/gamemath v0.1.1
 	github.com/Mishka-Squat/goex v0.1.1
 	github.com/ebitengine/purego v0.10.2
 	golang.org/x/exp v0.0.0-20260727155853-b88d891fe743

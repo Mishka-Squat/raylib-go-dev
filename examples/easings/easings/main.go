@@ -3,7 +3,7 @@ package main
 import (
 	"strings"
 
-	"github.com/Mishka-Squat/gamemath/vector2"
+	"gamemath/vector2"
 	"github.com/Mishka-Squat/raylib-go/easings"
 	"github.com/Mishka-Squat/raylib-go/raygui"
 	rl "github.com/Mishka-Squat/raylib-go/raylib"

@@ -13,8 +13,8 @@ import (
 	"slices"
 	"unsafe"
 
-	"github.com/Mishka-Squat/gamemath/rect2"
-	"github.com/Mishka-Squat/gamemath/vector2"
+	"gamemath/rect2"
+	"gamemath/vector2"
 	"github.com/Mishka-Squat/goex/image/colorex"
 )
 

@@ -3,7 +3,6 @@ module github.com/Mishka-Squat/raylib-go/raygui
 go 1.27
 
 require (
-	github.com/Mishka-Squat/gamemath v0.1.1
 	github.com/Mishka-Squat/goex v0.1.1
 	github.com/Mishka-Squat/raylib-go/raylib v0.0.0-20260220111826-0920877398a5
 	golang.org/x/exp v0.0.0-20260727155853-b88d891fe743

@@ -15,9 +15,9 @@ package main
 import (
 	"fmt"
 
-	"github.com/Mishka-Squat/gamemath/rect2"
-	"github.com/Mishka-Squat/gamemath/vector2"
-	"github.com/Mishka-Squat/gamemath/vector3"
+	"gamemath/rect2"
+	"gamemath/vector2"
+	"gamemath/vector3"
 	rl "github.com/Mishka-Squat/raylib-go/raylib"
 )
 

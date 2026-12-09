@@ -5,9 +5,9 @@ package rl
 import (
 	"math"
 
-	mathex "github.com/Mishka-Squat/gamemath"
-	"github.com/Mishka-Squat/gamemath/vector2"
-	"github.com/Mishka-Squat/gamemath/vector3"
+	mathex "gamemath"
+	"gamemath/vector2"
+	"gamemath/vector3"
 )
 
 // Vector2LineAngle - Calculate angle defined by a two vectors line

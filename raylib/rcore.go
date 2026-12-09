@@ -315,9 +315,9 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/Mishka-Squat/gamemath/vector2"
-	"github.com/Mishka-Squat/gamemath/vector3"
-	"github.com/Mishka-Squat/gamemath/vector4"
+	"gamemath/vector2"
+	"gamemath/vector3"
+	"gamemath/vector4"
 	"github.com/Mishka-Squat/goex/image/colorex"
 	"golang.org/x/exp/constraints"
 )

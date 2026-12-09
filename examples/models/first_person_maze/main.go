@@ -13,8 +13,8 @@
 package main
 
 import (
-	"github.com/Mishka-Squat/gamemath/vector2"
-	"github.com/Mishka-Squat/gamemath/vector3"
+	"gamemath/vector2"
+	"gamemath/vector3"
 	rl "github.com/Mishka-Squat/raylib-go/raylib"
 )
 

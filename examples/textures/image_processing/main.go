@@ -1,7 +1,7 @@
 package main
 
 import (
-	"github.com/Mishka-Squat/gamemath/rect2"
+	"gamemath/rect2"
 	rl "github.com/Mishka-Squat/raylib-go/raylib"
 )
 

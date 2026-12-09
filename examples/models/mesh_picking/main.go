@@ -19,7 +19,7 @@ import (
 	"math"
 	"unsafe"
 
-	"github.com/Mishka-Squat/gamemath/vector3"
+	"gamemath/vector3"
 	rl "github.com/Mishka-Squat/raylib-go/raylib"
 )
 
