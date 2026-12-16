@@ -19,8 +19,8 @@ package main
 import (
 	"gamemath/rect2"
 	"gamemath/vector2"
-	gm "github.com/Mishka-Squat/goex/mathex"
 	rl "github.com/Mishka-Squat/raylib-go/raylib"
+	gm "goex/mathex"
 )
 
 const (

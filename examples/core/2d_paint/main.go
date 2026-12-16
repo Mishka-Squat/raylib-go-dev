@@ -5,8 +5,8 @@ import (
 
 	"gamemath/rect2"
 	"gamemath/vector2"
-	"github.com/Mishka-Squat/goex/image/colorex"
 	rl "github.com/Mishka-Squat/raylib-go/raylib"
+	"goex/image/colorex"
 )
 
 const colorCount = 23

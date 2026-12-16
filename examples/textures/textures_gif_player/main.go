@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"unsafe"
 
-	"github.com/Mishka-Squat/goex/image/colorex"
 	rl "github.com/Mishka-Squat/raylib-go/raylib"
+	"goex/image/colorex"
 )
 
 func main() {

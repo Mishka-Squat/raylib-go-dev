@@ -1,9 +1,5 @@
 github.com/BrownNPC/wasm-ffi-go v1.3.0 h1:lnVeot/PN2bZtMqnaeEl89wRgvbOEvxSBlOEXZvW6tA=
 github.com/BrownNPC/wasm-ffi-go v1.3.0/go.mod h1:D5+RBMb672fgw6vPz4HOWYxpyrmPrIao8VqlXihOFFg=
-github.com/Mishka-Squat/gamemath v0.1.1 h1:DW+GZwONmmPmMP9i2IwBvVMGrXBJkFNPOfNxcgx3TmA=
-github.com/Mishka-Squat/gamemath v0.1.1/go.mod h1:Uqe6QUbIlYXAwWUPJzAeSE2ug5MdXaZH+SORQlcC2Wk=
-github.com/Mishka-Squat/goex v0.1.1 h1:7gMJFsHaPBr/6eVPt+d5MmRfV+jRRpzMkieg2mPNMD8=
-github.com/Mishka-Squat/goex v0.1.1/go.mod h1:Q5XPU/eWhTu/Efmp9yqmGXppuEs1QXYlj64BRZpgsGQ=
 github.com/chewxy/math32 v1.11.2 h1:IufN08Zwr1NKuWfY+4Tz55BcwKmyKKNdOP7KtumehnM=
 github.com/chewxy/math32 v1.11.2/go.mod h1:dOB2rcuFrCn6UHrze36WSLVPKtzPMRAQvBvUwkSsLqs=
 github.com/davecgh/go-spew v1.1.1 h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=

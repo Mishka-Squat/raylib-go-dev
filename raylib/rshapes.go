@@ -10,8 +10,8 @@ import (
 
 	"gamemath/rect2"
 	"gamemath/vector2"
-	"github.com/Mishka-Squat/goex/image/colorex"
-	"github.com/Mishka-Squat/goex/mathex"
+	"goex/image/colorex"
+	"goex/mathex"
 )
 
 // SetShapesTexture - Define default texture used to draw shapes

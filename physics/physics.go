@@ -11,8 +11,8 @@ import (
 	"time"
 
 	"gamemath/vector2"
-	"github.com/Mishka-Squat/goex/mathex"
 	rl "github.com/Mishka-Squat/raylib-go/raylib"
+	"goex/mathex"
 )
 
 // ShapeType type

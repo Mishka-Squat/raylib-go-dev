@@ -18,8 +18,8 @@ import (
 	"gamemath/vector2"
 	"gamemath/vector3"
 	"gamemath/vector4"
-	"github.com/Mishka-Squat/goex/image/colorex"
-	"github.com/Mishka-Squat/goex/mathex"
+	"goex/image/colorex"
+	"goex/mathex"
 	"golang.org/x/exp/constraints"
 )
 

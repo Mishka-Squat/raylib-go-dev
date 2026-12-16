@@ -12,7 +12,7 @@ import (
 	"gamemath/rect2"
 	"gamemath/vector2"
 	"gamemath/vector3"
-	"github.com/Mishka-Squat/goex/image/colorex"
+	"goex/image/colorex"
 	"golang.org/x/exp/slices"
 )
 

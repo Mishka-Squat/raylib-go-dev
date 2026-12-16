@@ -4,11 +4,11 @@ import (
 	"image"
 	"unsafe"
 
-	wasm "github.com/BrownNPC/wasm-ffi-go"
 	"gamemath/rect2"
 	"gamemath/vector2"
 	"gamemath/vector3"
-	"github.com/Mishka-Squat/goex/image/colorex"
+	wasm "github.com/BrownNPC/wasm-ffi-go"
+	"goex/image/colorex"
 	"golang.org/x/exp/constraints"
 )
 

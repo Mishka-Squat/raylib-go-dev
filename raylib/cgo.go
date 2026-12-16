@@ -12,7 +12,7 @@ import (
 	"gamemath/vector2"
 	"gamemath/vector3"
 	"gamemath/vector4"
-	"github.com/Mishka-Squat/goex/image/colorex"
+	"goex/image/colorex"
 )
 
 // core

@@ -192,8 +192,8 @@ import (
 	"gamemath/rect2"
 	"gamemath/vector2"
 	"gamemath/vector3"
-	"github.com/Mishka-Squat/goex/image/colorex"
-	"github.com/Mishka-Squat/goex/mathex"
+	"goex/image/colorex"
+	"goex/mathex"
 	"golang.org/x/exp/constraints"
 )
 

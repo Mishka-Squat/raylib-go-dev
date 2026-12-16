@@ -5,8 +5,8 @@ import (
 	"unsafe"
 
 	"gamemath/vector3"
-	"github.com/Mishka-Squat/goex/image/colorex"
 	rl "github.com/Mishka-Squat/raylib-go/raylib"
+	"goex/image/colorex"
 )
 
 type LightType int32

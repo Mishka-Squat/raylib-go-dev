@@ -20,9 +20,9 @@ import (
 
 	"gamemath/rect2"
 	"gamemath/vector2"
-	"github.com/Mishka-Squat/goex/image/colorex"
-	gm "github.com/Mishka-Squat/goex/mathex"
 	rl "github.com/Mishka-Squat/raylib-go/raylib"
+	"goex/image/colorex"
+	gm "goex/mathex"
 )
 
 const (

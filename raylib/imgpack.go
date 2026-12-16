@@ -15,7 +15,7 @@ import (
 
 	"gamemath/rect2"
 	"gamemath/vector2"
-	"github.com/Mishka-Squat/goex/image/colorex"
+	"goex/image/colorex"
 )
 
 type PackContext struct {

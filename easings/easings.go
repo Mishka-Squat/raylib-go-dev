@@ -6,7 +6,7 @@ package easings
 import (
 	"math"
 
-	"github.com/Mishka-Squat/goex/mathex"
+	"goex/mathex"
 )
 
 // Linear Easing functions
