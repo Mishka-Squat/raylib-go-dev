@@ -99,12 +99,17 @@ const (
 	Control_DROPDOWNBOX
 	Control_TEXTBOX
 	Control_VALUEBOX
-	Control_SPINNER
+	Control_TABBAR
 	Control_LISTVIEW
 	Control_COLORPICKER
 	Control_SCROLLBAR
 	Control_STATUSBAR
 )
+
+// Control_SPINNER - raygui has no separate spinner control, GuiSpinner() is drawn with VALUEBOX style
+//
+// Deprecated: use Control_VALUEBOX
+const Control_SPINNER = Control_VALUEBOX
 
 // ControlProperty .
 type ControlProperty = int8
@@ -144,7 +149,10 @@ const (
 )
 
 const (
-	ToggleProperty_GROUP_PADDING ControlProperty = 16
+	// ToggleGroup separation between toggles
+	ToggleProperty_GROUP_PADDING ControlProperty = iota + 16
+	// ToggleGroup bounds width considers all items (0-width per item, 1-full width)
+	ToggleProperty_GROUP_WIDTH_FULL
 )
 
 const (
@@ -156,7 +164,9 @@ const (
 
 const (
 	// ProgressBar internal padding
-	ProgressBarProperty_PROGRESS_PADDING ControlProperty = 16
+	ProgressBarProperty_PROGRESS_PADDING ControlProperty = iota + 16
+	// ProgressBar increment side (0-left->right, 1-right->left)
+	ProgressBarProperty_PROGRESS_SIDE
 )
 
 const (
@@ -181,23 +191,43 @@ const (
 
 const (
 	// DropdownBox arrow separation from border and items
-	DropdownBoxProperty_ARROW_PADDING ControlProperty = 16
+	DropdownBoxProperty_ARROW_PADDING ControlProperty = iota + 16
 	// DropdownBox items separation
-	DropdownBoxProperty_DROPDOWN_ITEMS_SPACING = 17
+	DropdownBoxProperty_DROPDOWN_ITEMS_SPACING
+	// DropdownBox arrow hidden
+	DropdownBoxProperty_DROPDOWN_ARROW_HIDDEN
+	// DropdownBox roll up flag (0-roll down, 1-roll up)
+	DropdownBoxProperty_DROPDOWN_ROLL_UP
+	// DropdownBox max height, using scrollbar if required (0-no limit)
+	DropdownBoxProperty_DROPDOWN_MAX_HEIGHT
 )
 
 const (
-	// TextBox/TextBoxMulti/ValueBox/Spinner inner text padding
-	TextBoxProperty_TEXT_INNER_PADDING ControlProperty = 16
-	// TextBoxMulti lines separation
-	TextBoxProperty_TEXT_LINES_SPACING = 17
+	// TextBox in read-only mode (0-text editable, 1-text read-only)
+	TextBoxProperty_TEXT_READONLY ControlProperty = 16
 )
 
 const (
 	// Spinner left/right buttons width
-	SpinnerProperty_SPIN_BUTTON_WIDTH ControlProperty = 16
+	ValueBoxProperty_SPINNER_BUTTON_WIDTH ControlProperty = iota + 16
 	// Spinner buttons separation
-	SpinnerProperty_SPIN_BUTTON_SPACING = 17
+	ValueBoxProperty_SPINNER_BUTTON_SPACING
+)
+
+const (
+	// Deprecated: use ValueBoxProperty_SPINNER_BUTTON_WIDTH
+	SpinnerProperty_SPIN_BUTTON_WIDTH = ValueBoxProperty_SPINNER_BUTTON_WIDTH
+	// Deprecated: use ValueBoxProperty_SPINNER_BUTTON_SPACING
+	SpinnerProperty_SPIN_BUTTON_SPACING = ValueBoxProperty_SPINNER_BUTTON_SPACING
+)
+
+const (
+	// TabBar tab items width
+	TabBarProperty_TAB_ITEMS_WIDTH ControlProperty = iota + 16
+	// TabBar tab close button (0-not shown, 1-shown)
+	TabBarProperty_TAB_CLOSE_BUTTON
+	// TabBar tabs side (0-bottom, 1-top)
+	TabBarProperty_TAB_LINE_SIDE
 )
 
 const (
@@ -209,6 +239,10 @@ const (
 	ListViewProperty_SCROLLBAR_WIDTH = 18
 	// ListView scrollbar side (0-left, 1-right)
 	ListViewProperty_SCROLLBAR_SIDE = 19
+	// ListView items border enabled in normal state
+	ListViewProperty_LIST_ITEMS_BORDER_NORMAL = 20
+	// ListView items border width
+	ListViewProperty_LIST_ITEMS_BORDER_WIDTH = 21
 )
 
 const (
@@ -1018,42 +1052,43 @@ const (
 	ICON_FOLDER
 	ICON_FILE
 	ICON_SAND_TIMER
-	ICON_220
-	ICON_221
-	ICON_222
-	ICON_223
-	ICON_224
-	ICON_225
-	ICON_226
-	ICON_227
-	ICON_228
-	ICON_229
-	ICON_230
-	ICON_231
-	ICON_232
-	ICON_233
-	ICON_234
-	ICON_235
-	ICON_236
-	ICON_237
-	ICON_238
-	ICON_239
-	ICON_240
-	ICON_241
-	ICON_242
-	ICON_243
-	ICON_244
-	ICON_245
-	ICON_246
-	ICON_247
-	ICON_248
-	ICON_249
-	ICON_250
-	ICON_251
-	ICON_252
-	ICON_253
-	ICON_254
-	ICON_255
+	ICON_WARNING
+	ICON_HELP_BOX
+	ICON_INFO_BOX
+	ICON_PRIORITY
+	ICON_LAYERS_ISO
+	ICON_LAYERS2
+	ICON_MLAYERS
+	ICON_MAPS
+	ICON_HOT
+	ICON_LABEL
+	ICON_NAME_ID
+	ICON_SLICING
+	ICON_MANUAL_CONTROL
+	ICON_COLLISION
+	ICON_CIRCLE_ADD
+	ICON_CIRCLE_ADD_FILL
+	ICON_CIRCLE_WARNING
+	ICON_CIRCLE_WARNING_FILL
+	ICON_BOX_MORE
+	ICON_BOX_MORE_FILL
+	ICON_BOX_MINUS
+	ICON_BOX_MINUS_FILL
+	ICON_UNION
+	ICON_INTERSECTION
+	ICON_DIFFERENCE
+	ICON_SPHERE
+	ICON_CYLINDER
+	ICON_CONE
+	ICON_ELLIPSOID
+	ICON_CAPSULE
+	ICON_FILETYPE_FONT
+	ICON_FILETYPE_3D
+	ICON_FILETYPE_CODE_XML
+	ICON_FILETYPE_CODE_C
+	ICON_FILETYPE_CODE_PYTHON
+	ICON_FILETYPE_CODE_JS
+	ICON_FILETYPE_ICON
 )
 
 // TextInputBox control, ask for text

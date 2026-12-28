@@ -14,7 +14,7 @@ func main() {
 	for !rl.WindowShouldClose() {
 		rl.BeginDrawing()
 		rl.ClearBackground(rl.RayWhite)
-		rg.DrawIcon(rg.ICON_255, 100, 100, 8, rl.Gray)
+		rg.DrawIcon(255, 100, 100, 8, rl.Gray)
 		rl.EndDrawing()
 	}
 }
