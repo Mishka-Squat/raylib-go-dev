@@ -116,23 +116,23 @@ func Scalef(x float32, y float32, z float32) {
 
 // Frustum .
 func Frustum(left float64, right float64, bottom float64, top float64, znear float64, zfar float64) {
-	cleft := C.double(left)
-	cright := C.double(right)
-	cbottom := C.double(bottom)
-	ctop := C.double(top)
-	cznear := C.double(znear)
-	czfar := C.double(zfar)
+	cleft := C.float(left)
+	cright := C.float(right)
+	cbottom := C.float(bottom)
+	ctop := C.float(top)
+	cznear := C.float(znear)
+	czfar := C.float(zfar)
 	C.rlFrustum(cleft, cright, cbottom, ctop, cznear, czfar)
 }
 
 // Ortho .
 func Ortho(left float64, right float64, bottom float64, top float64, znear float64, zfar float64) {
-	cleft := C.double(left)
-	cright := C.double(right)
-	cbottom := C.double(bottom)
-	ctop := C.double(top)
-	cznear := C.double(znear)
-	czfar := C.double(zfar)
+	cleft := C.float(left)
+	cright := C.float(right)
+	cbottom := C.float(bottom)
+	ctop := C.float(top)
+	cznear := C.float(znear)
+	czfar := C.float(zfar)
 	C.rlOrtho(cleft, cright, cbottom, ctop, cznear, czfar)
 }
 
@@ -147,7 +147,7 @@ func Viewport(x int32, y int32, width int32, height int32) {
 
 // SetClipPlanes - Set clip planes distances
 func SetClipPlanes(nearPlane, farPlane float64) {
-	C.rlSetClipPlanes(C.double(nearPlane), C.double(farPlane))
+	C.rlSetClipPlanes(C.float(nearPlane), C.float(farPlane))
 }
 
 // GetCullDistanceNear - Get cull plane distance near
