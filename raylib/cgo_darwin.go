@@ -14,7 +14,7 @@ package rl
 #include "external/glfw/src/cocoa_init.m"
 #include "external/glfw/src/cocoa_joystick.m"
 #include "external/glfw/src/cocoa_monitor.m"
-#include "external/glfw/src/cocoa_time.c"
+#include "external/glfw/src/macos_time.c"
 #include "external/glfw/src/cocoa_window.m"
 #include "external/glfw/src/posix_module.c"
 #include "external/glfw/src/posix_thread.c"
@@ -26,7 +26,7 @@ GLFWbool _glfwConnectNull(int platformID, _GLFWplatform* platform) {
 	return GLFW_TRUE;
 }
 
-#cgo LDFLAGS: -framework Cocoa -framework IOKit -framework CoreVideo -framework CoreFoundation
+#cgo LDFLAGS: -framework Cocoa -framework QuartzCore -framework IOKit -framework CoreVideo -framework CoreFoundation
 #cgo CFLAGS: -x objective-c -Iexternal/glfw/include -D_GLFW_COCOA -D_GLFW_USE_CHDIR -D_GLFW_USE_MENUBAR -D_GLFW_USE_RETINA -Wno-deprecated-declarations -Wno-implicit-const-int-float-conversion -DPLATFORM_DESKTOP
 
 #cgo !es2,!es3,!angle LDFLAGS: -framework OpenGL
