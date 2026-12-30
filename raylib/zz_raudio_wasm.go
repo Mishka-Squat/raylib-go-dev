@@ -21,20 +21,6 @@ var (
 	audioMixedProcessors        = []AudioCallback{}
 )
 
-//export internalAudioStreamCallbackGo
-func internalAudioStreamCallbackGo(data unsafe.Pointer, frames c_int) {
-	if internalAudioStreamCallback != nil {
-		internalAudioStreamCallback(unsafe.Slice((*float32)(data), frames), int(frames))
-	}
-}
-
-//export internalAudioMixedProcessorGo
-func internalAudioMixedProcessorGo(data unsafe.Pointer, frames c_int) {
-	for _, callback := range audioMixedProcessors {
-		callback(unsafe.Slice((*float32)(data), frames), int(frames))
-	}
-}
-
 // InitAudioDevice - Initialize audio device and context
 func InitAudioDevice() {
 	c_InitAudioDevice()

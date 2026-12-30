@@ -17,6 +17,15 @@ type (
 	c_uchar  = uint8
 	c_ushort = uint16
 	c_bool   = bool
+
+	c_int8_t   = int8
+	c_uint8_t  = uint8
+	c_int16_t  = int16
+	c_uint16_t = uint16
+	c_int32_t  = int32
+	c_uint32_t = uint32
+	c_int64_t  = int64
+	c_uint64_t = uint64
 )
 
 // A C string in Go code is a zero-terminated copy in Go memory. It is copied to

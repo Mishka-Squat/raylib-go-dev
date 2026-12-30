@@ -39,7 +39,7 @@ hand = $(filter-out ../$(1)/zz_%,$(wildcard ../$(1)/*_wasm.go))
 CFLAGS := $(OPT) -std=gnu99 -fno-strict-aliasing -I$(RAYLIB) -I$(RAYGUI)
 LDFLAGS := $(OPT) \
 	-sUSE_GLFW=3 -sMIN_WEBGL_VERSION=2 -sMAX_WEBGL_VERSION=2 \
-	-sALLOW_MEMORY_GROWTH=1 -sMODULARIZE=1 -sEXPORT_NAME=createRaylib \
+	-sALLOW_MEMORY_GROWTH=1 -sMODULARIZE=1 -sEXPORT_NAME=create_raylib \
 	-sEXPORTED_FUNCTIONS=_malloc,_free,_strlen \
 	-sEXPORTED_RUNTIME_METHODS=wasmExports,HEAPU8,FS,UTF8ToString
 

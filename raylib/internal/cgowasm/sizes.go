@@ -28,6 +28,8 @@ var sizes = map[string]string{
 	"rlDrawVertexArrayElements.buffer":          "raw",
 	"rlDrawVertexArrayElementsInstanced.buffer": "raw",
 
+	"b2Body_SetUserData.userData": "raw", // C only keeps it
+
 	"GuiListViewEx.text":   "strings:count",
 	"GuiTabBarEx.text":     "strings:count",
 	"GuiTextBox.text":      "int(textSize)",
@@ -37,10 +39,15 @@ var sizes = map[string]string{
 // counts name the parameter with the number of elements by the name of the
 // array parameter, for the headers use the same names everywhere.
 var counts = map[string]string{
-	"points":     "pointCount",
-	"codepoints": "codepointCount",
-	"fileData":   "dataSize",
-	"data":       "dataSize",
+	"points":      "pointCount",
+	"codepoints":  "codepointCount",
+	"shapeArray":  "capacity",
+	"jointArray":  "capacity",
+	"contactData": "capacity",
+	"visitorIds":  "capacity",
+	"planes":      "count",
+	"fileData":    "dataSize",
+	"data":        "dataSize",
 }
 
 // unavailable are C functions that are not called on wasm although their
@@ -59,5 +66,17 @@ var unavailable = map[string]string{
 	"SetMouseCursorImage":       "no platform implements it",
 }
 
-// models are the structs that do not match between the Go binding and raylib.
-var models = map[string]bool{"Mesh": true, "Material": true, "Model": true, "ModelAnimation": true, "rlRenderBatch": true}
+const noModels = "3D models are not available"
+
+// noStructs are the structs that Go cannot share with C on wasm: they hold
+// pointers, and the package has no hand-written conversion.
+var noStructs = map[string]string{
+	"Mesh":           noModels,
+	"Material":       noModels,
+	"Model":          noModels,
+	"ModelAnimation": noModels,
+	"rlRenderBatch":  noModels,
+
+	"b2DynamicTree": "the tree stays in C memory",
+	"b2DebugDraw":   "C calls its functions",
+}

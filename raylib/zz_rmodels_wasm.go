@@ -36,7 +36,7 @@
 //   SetModelMeshMaterial: C.SetModelMeshMaterial: 3D models are not available
 //   LoadModelAnimations: C.LoadModelAnimations: returns a pointer
 //   UpdateModelAnimation: C.UpdateModelAnimation: 3D models are not available
-//   UnloadModelAnimations: 3D models are not available
+//   UnloadModelAnimations: C.ModelAnimation: 3D models are not available
 //   IsModelAnimationValid: C.IsModelAnimationValid: 3D models are not available
 //   GetRayCollisionMesh: C.GetRayCollisionMesh: 3D models are not available
 

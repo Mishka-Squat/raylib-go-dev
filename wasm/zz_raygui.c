@@ -6,6 +6,7 @@
 #include "raygui.h"
 
 typedef unsigned int u32;
+typedef unsigned long long u64;
 
 // W is a struct made of the words that Go has passed.
 #define W(T, ...) (*(T *)(u32[]){__VA_ARGS__})

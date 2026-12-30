@@ -2,14 +2,14 @@
 // Source: cgo.go
 //
 // Not available on wasm:
-//   newMeshFromPointer: 3D models are not available
-//   Mesh.cptr: 3D models are not available
-//   newMaterialFromPointer: 3D models are not available
-//   Material.cptr: 3D models are not available
-//   newModelFromPointer: 3D models are not available
-//   Model.cptr: 3D models are not available
-//   newModelAnimationFromPointer: 3D models are not available
-//   ModelAnimation.cptr: 3D models are not available
+//   newMeshFromPointer: C.Mesh: 3D models are not available
+//   Mesh.cptr: C.Mesh: 3D models are not available
+//   newMaterialFromPointer: C.Material: 3D models are not available
+//   Material.cptr: C.Material: 3D models are not available
+//   newModelFromPointer: C.Model: 3D models are not available
+//   Model.cptr: C.Model: 3D models are not available
+//   newModelAnimationFromPointer: C.ModelAnimation: 3D models are not available
+//   ModelAnimation.cptr: C.ModelAnimation: 3D models are not available
 
 package rl
 

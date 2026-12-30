@@ -17,10 +17,10 @@ func free(p uint32)
 //go:wasmimport raylib strlen
 func strlen(p uint32) uint32
 
-//go:wasmimport cmem in
+//go:wasmimport raylib.mem in
 func copyIn(dst uint32, src unsafe.Pointer, n uint32)
 
-//go:wasmimport cmem out
+//go:wasmimport raylib.mem out
 func copyOut(dst unsafe.Pointer, src uint32, n uint32)
 
 // Scratch memory for the pointer arguments of a call is a stack. What does not

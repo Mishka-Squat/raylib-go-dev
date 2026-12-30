@@ -6,6 +6,7 @@
 #include "rlgl.h"
 
 typedef unsigned int u32;
+typedef unsigned long long u64;
 
 // W is a struct made of the words that Go has passed.
 #define W(T, ...) (*(T *)(u32[]){__VA_ARGS__})
@@ -62,13 +63,13 @@ EMSCRIPTEN_KEEPALIVE void w_ClearBackground(u32 color0) { ClearBackground(W(Colo
 EMSCRIPTEN_KEEPALIVE void w_ClearWindowState(u32 flags) { ClearWindowState(flags); }
 EMSCRIPTEN_KEEPALIVE void w_CloseAudioDevice(void) { CloseAudioDevice(); }
 EMSCRIPTEN_KEEPALIVE void w_CloseWindow(void) { CloseWindow(); }
-EMSCRIPTEN_KEEPALIVE u32 w_ColorAlphaBlend(u32 dst0, u32 src0, u32 tint0) { Color v = ColorAlphaBlend(W(Color, dst0), W(Color, src0), W(Color, tint0)); u32 r; memcpy(&r, &v, 4); return r; }
-EMSCRIPTEN_KEEPALIVE u32 w_ColorBrightness(u32 color0, float factor) { Color v = ColorBrightness(W(Color, color0), factor); u32 r; memcpy(&r, &v, 4); return r; }
-EMSCRIPTEN_KEEPALIVE u32 w_ColorContrast(u32 color0, float contrast) { Color v = ColorContrast(W(Color, color0), contrast); u32 r; memcpy(&r, &v, 4); return r; }
-EMSCRIPTEN_KEEPALIVE u32 w_ColorFromHSV(float hue, float saturation, float value) { Color v = ColorFromHSV(hue, saturation, value); u32 r; memcpy(&r, &v, 4); return r; }
-EMSCRIPTEN_KEEPALIVE u32 w_ColorFromNormalized(u32 normalized0, u32 normalized1, u32 normalized2, u32 normalized3) { Color v = ColorFromNormalized(W(Vector4, normalized0, normalized1, normalized2, normalized3)); u32 r; memcpy(&r, &v, 4); return r; }
-EMSCRIPTEN_KEEPALIVE u32 w_ColorLerp(u32 color10, u32 color20, float factor) { Color v = ColorLerp(W(Color, color10), W(Color, color20), factor); u32 r; memcpy(&r, &v, 4); return r; }
-EMSCRIPTEN_KEEPALIVE u32 w_ColorTint(u32 color0, u32 tint0) { Color v = ColorTint(W(Color, color0), W(Color, tint0)); u32 r; memcpy(&r, &v, 4); return r; }
+EMSCRIPTEN_KEEPALIVE u32 w_ColorAlphaBlend(u32 dst0, u32 src0, u32 tint0) { Color v = ColorAlphaBlend(W(Color, dst0), W(Color, src0), W(Color, tint0)); u32 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
+EMSCRIPTEN_KEEPALIVE u32 w_ColorBrightness(u32 color0, float factor) { Color v = ColorBrightness(W(Color, color0), factor); u32 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
+EMSCRIPTEN_KEEPALIVE u32 w_ColorContrast(u32 color0, float contrast) { Color v = ColorContrast(W(Color, color0), contrast); u32 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
+EMSCRIPTEN_KEEPALIVE u32 w_ColorFromHSV(float hue, float saturation, float value) { Color v = ColorFromHSV(hue, saturation, value); u32 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
+EMSCRIPTEN_KEEPALIVE u32 w_ColorFromNormalized(u32 normalized0, u32 normalized1, u32 normalized2, u32 normalized3) { Color v = ColorFromNormalized(W(Vector4, normalized0, normalized1, normalized2, normalized3)); u32 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
+EMSCRIPTEN_KEEPALIVE u32 w_ColorLerp(u32 color10, u32 color20, float factor) { Color v = ColorLerp(W(Color, color10), W(Color, color20), factor); u32 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
+EMSCRIPTEN_KEEPALIVE u32 w_ColorTint(u32 color0, u32 tint0) { Color v = ColorTint(W(Color, color0), W(Color, tint0)); u32 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
 EMSCRIPTEN_KEEPALIVE void w_ColorToHSV(Vector3 *ret, u32 color0) { *ret = ColorToHSV(W(Color, color0)); }
 EMSCRIPTEN_KEEPALIVE int w_ColorToInt(u32 color0) { return ColorToInt(W(Color, color0)); }
 EMSCRIPTEN_KEEPALIVE void w_CurrentAutomationEventList(AutomationEventList *ret) { *ret = CurrentAutomationEventList(); }
@@ -172,7 +173,7 @@ EMSCRIPTEN_KEEPALIVE u32 w_ExportAutomationEventList(u32 list0, u32 list1, u32 l
 EMSCRIPTEN_KEEPALIVE u32 w_ExportImage(u32 image0, u32 image1, u32 image2, u32 image3, u32 image4, const char *fileName) { return ExportImage(W(Image, image0, image1, image2, image3, image4), fileName); }
 EMSCRIPTEN_KEEPALIVE const void * w_ExportImageToMemory(u32 image0, u32 image1, u32 image2, u32 image3, u32 image4, const char *fileType, int *fileSize) { return ExportImageToMemory(W(Image, image0, image1, image2, image3, image4), fileType, fileSize); }
 EMSCRIPTEN_KEEPALIVE u32 w_ExportWave(u32 wave0, u32 wave1, u32 wave2, u32 wave3, u32 wave4, const char *fileName) { return ExportWave(W(Wave, wave0, wave1, wave2, wave3, wave4), fileName); }
-EMSCRIPTEN_KEEPALIVE u32 w_Fade(u32 color0, float alpha) { Color v = Fade(W(Color, color0), alpha); u32 r; memcpy(&r, &v, 4); return r; }
+EMSCRIPTEN_KEEPALIVE u32 w_Fade(u32 color0, float alpha) { Color v = Fade(W(Color, color0), alpha); u32 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
 EMSCRIPTEN_KEEPALIVE void w_GenImageCellular(Image *ret, int width, int height, int tileSize) { *ret = GenImageCellular(width, height, tileSize); }
 EMSCRIPTEN_KEEPALIVE void w_GenImageChecked(Image *ret, int width, int height, int checksX, int checksY, u32 col10, u32 col20) { *ret = GenImageChecked(width, height, checksX, checksY, W(Color, col10), W(Color, col20)); }
 EMSCRIPTEN_KEEPALIVE void w_GenImageColor(Image *ret, int width, int height, u32 color0) { *ret = GenImageColor(width, height, W(Color, color0)); }
@@ -192,9 +193,9 @@ EMSCRIPTEN_KEEPALIVE int w_GetCharPressed(void) { return GetCharPressed(); }
 EMSCRIPTEN_KEEPALIVE void w_GetClipboardImage(Image *ret) { *ret = GetClipboardImage(); }
 EMSCRIPTEN_KEEPALIVE const void * w_GetClipboardText(void) { return GetClipboardText(); }
 EMSCRIPTEN_KEEPALIVE void w_GetCollisionRec(Rectangle *ret, u32 rec10, u32 rec11, u32 rec12, u32 rec13, u32 rec20, u32 rec21, u32 rec22, u32 rec23) { *ret = GetCollisionRec(W(Rectangle, rec10, rec11, rec12, rec13), W(Rectangle, rec20, rec21, rec22, rec23)); }
-EMSCRIPTEN_KEEPALIVE u32 w_GetColor(u32 hexValue) { Color v = GetColor(hexValue); u32 r; memcpy(&r, &v, 4); return r; }
+EMSCRIPTEN_KEEPALIVE u32 w_GetColor(u32 hexValue) { Color v = GetColor(hexValue); u32 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
 EMSCRIPTEN_KEEPALIVE int w_GetCurrentMonitor(void) { return GetCurrentMonitor(); }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_GetDisplayScaleDPI(void) { Vector2 v = GetDisplayScaleDPI(); unsigned long long r; memcpy(&r, &v, 8); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_GetDisplayScaleDPI(void) { Vector2 v = GetDisplayScaleDPI(); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
 EMSCRIPTEN_KEEPALIVE int w_GetFPS(void) { return GetFPS(); }
 EMSCRIPTEN_KEEPALIVE void w_GetFontDefault(Font *ret) { *ret = GetFontDefault(); }
 EMSCRIPTEN_KEEPALIVE float w_GetFrameTime(void) { return GetFrameTime(); }
@@ -204,18 +205,18 @@ EMSCRIPTEN_KEEPALIVE int w_GetGamepadButtonPressed(void) { return GetGamepadButt
 EMSCRIPTEN_KEEPALIVE const void * w_GetGamepadName(int gamepad) { return GetGamepadName(gamepad); }
 EMSCRIPTEN_KEEPALIVE int w_GetGestureDetected(void) { return GetGestureDetected(); }
 EMSCRIPTEN_KEEPALIVE float w_GetGestureDragAngle(void) { return GetGestureDragAngle(); }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_GetGestureDragVector(void) { Vector2 v = GetGestureDragVector(); unsigned long long r; memcpy(&r, &v, 8); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_GetGestureDragVector(void) { Vector2 v = GetGestureDragVector(); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
 EMSCRIPTEN_KEEPALIVE float w_GetGestureHoldDuration(void) { return GetGestureHoldDuration(); }
 EMSCRIPTEN_KEEPALIVE float w_GetGesturePinchAngle(void) { return GetGesturePinchAngle(); }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_GetGesturePinchVector(void) { Vector2 v = GetGesturePinchVector(); unsigned long long r; memcpy(&r, &v, 8); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_GetGesturePinchVector(void) { Vector2 v = GetGesturePinchVector(); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
 EMSCRIPTEN_KEEPALIVE float w_GetGestureSwipeAngle(void) { return GetGestureSwipeAngle(); }
 EMSCRIPTEN_KEEPALIVE float w_GetGestureSwipeDistance(void) { return GetGestureSwipeDistance(); }
 EMSCRIPTEN_KEEPALIVE float w_GetGestureSwipeIntensity(void) { return GetGestureSwipeIntensity(); }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_GetGestureTapPosition(void) { Vector2 v = GetGestureTapPosition(); unsigned long long r; memcpy(&r, &v, 8); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_GetGestureTapPosition(void) { Vector2 v = GetGestureTapPosition(); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
 EMSCRIPTEN_KEEPALIVE void w_GetGlyphAtlasRec(Rectangle *ret, u32 font0, u32 font1, u32 font2, u32 font3, u32 font4, u32 font5, u32 font6, u32 font7, u32 font8, u32 font9, int codepoint) { *ret = GetGlyphAtlasRec(W(Font, font0, font1, font2, font3, font4, font5, font6, font7, font8, font9), codepoint); }
 EMSCRIPTEN_KEEPALIVE int w_GetGlyphIndex(u32 font0, u32 font1, u32 font2, u32 font3, u32 font4, u32 font5, u32 font6, u32 font7, u32 font8, u32 font9, int codepoint) { return GetGlyphIndex(W(Font, font0, font1, font2, font3, font4, font5, font6, font7, font8, font9), codepoint); }
 EMSCRIPTEN_KEEPALIVE void w_GetGlyphInfo(GlyphInfo *ret, u32 font0, u32 font1, u32 font2, u32 font3, u32 font4, u32 font5, u32 font6, u32 font7, u32 font8, u32 font9, int codepoint) { *ret = GetGlyphInfo(W(Font, font0, font1, font2, font3, font4, font5, font6, font7, font8, font9), codepoint); }
-EMSCRIPTEN_KEEPALIVE u32 w_GetImageColor(u32 image0, u32 image1, u32 image2, u32 image3, u32 image4, int x, int y) { Color v = GetImageColor(W(Image, image0, image1, image2, image3, image4), x, y); u32 r; memcpy(&r, &v, 4); return r; }
+EMSCRIPTEN_KEEPALIVE u32 w_GetImageColor(u32 image0, u32 image1, u32 image2, u32 image3, u32 image4, int x, int y) { Color v = GetImageColor(W(Image, image0, image1, image2, image3, image4), x, y); u32 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
 EMSCRIPTEN_KEEPALIVE int w_GetKeyDownCount(void) { return GetKeyDownCount(); }
 EMSCRIPTEN_KEEPALIVE int w_GetKeyPressed(void) { return GetKeyPressed(); }
 EMSCRIPTEN_KEEPALIVE float w_GetMasterVolume(void) { return GetMasterVolume(); }
@@ -224,13 +225,13 @@ EMSCRIPTEN_KEEPALIVE int w_GetMonitorHeight(int monitor) { return GetMonitorHeig
 EMSCRIPTEN_KEEPALIVE const void * w_GetMonitorName(int monitor) { return GetMonitorName(monitor); }
 EMSCRIPTEN_KEEPALIVE int w_GetMonitorPhysicalHeight(int monitor) { return GetMonitorPhysicalHeight(monitor); }
 EMSCRIPTEN_KEEPALIVE int w_GetMonitorPhysicalWidth(int monitor) { return GetMonitorPhysicalWidth(monitor); }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_GetMonitorPosition(int monitor) { Vector2 v = GetMonitorPosition(monitor); unsigned long long r; memcpy(&r, &v, 8); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_GetMonitorPosition(int monitor) { Vector2 v = GetMonitorPosition(monitor); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
 EMSCRIPTEN_KEEPALIVE int w_GetMonitorRefreshRate(int monitor) { return GetMonitorRefreshRate(monitor); }
 EMSCRIPTEN_KEEPALIVE int w_GetMonitorWidth(int monitor) { return GetMonitorWidth(monitor); }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_GetMouseDelta(void) { Vector2 v = GetMouseDelta(); unsigned long long r; memcpy(&r, &v, 8); return r; }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_GetMousePosition(void) { Vector2 v = GetMousePosition(); unsigned long long r; memcpy(&r, &v, 8); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_GetMouseDelta(void) { Vector2 v = GetMouseDelta(); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_GetMousePosition(void) { Vector2 v = GetMousePosition(); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
 EMSCRIPTEN_KEEPALIVE float w_GetMouseWheelMove(void) { return GetMouseWheelMove(); }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_GetMouseWheelMoveV(void) { Vector2 v = GetMouseWheelMoveV(); unsigned long long r; memcpy(&r, &v, 8); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_GetMouseWheelMoveV(void) { Vector2 v = GetMouseWheelMoveV(); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
 EMSCRIPTEN_KEEPALIVE int w_GetMouseX(void) { return GetMouseX(); }
 EMSCRIPTEN_KEEPALIVE int w_GetMouseY(void) { return GetMouseY(); }
 EMSCRIPTEN_KEEPALIVE float w_GetMusicTimeLength(u32 music0, u32 music1, u32 music2, u32 music3, u32 music4, u32 music5, u32 music6, u32 music7, u32 music8) { return GetMusicTimeLength(W(Music, music0, music1, music2, music3, music4, music5, music6, music7, music8)); }
@@ -244,7 +245,7 @@ EMSCRIPTEN_KEEPALIVE void w_GetRayCollisionTriangle(RayCollision *ret, u32 ray0,
 EMSCRIPTEN_KEEPALIVE int w_GetRenderHeight(void) { return GetRenderHeight(); }
 EMSCRIPTEN_KEEPALIVE int w_GetRenderWidth(void) { return GetRenderWidth(); }
 EMSCRIPTEN_KEEPALIVE int w_GetScreenHeight(void) { return GetScreenHeight(); }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_GetScreenToWorld2D(u32 position0, u32 position1, u32 camera0, u32 camera1, u32 camera2, u32 camera3, u32 camera4, u32 camera5) { Vector2 v = GetScreenToWorld2D(W(Vector2, position0, position1), W(Camera2D, camera0, camera1, camera2, camera3, camera4, camera5)); unsigned long long r; memcpy(&r, &v, 8); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_GetScreenToWorld2D(u32 position0, u32 position1, u32 camera0, u32 camera1, u32 camera2, u32 camera3, u32 camera4, u32 camera5) { Vector2 v = GetScreenToWorld2D(W(Vector2, position0, position1), W(Camera2D, camera0, camera1, camera2, camera3, camera4, camera5)); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
 EMSCRIPTEN_KEEPALIVE void w_GetScreenToWorldRay(Ray *ret, u32 position0, u32 position1, u32 camera0, u32 camera1, u32 camera2, u32 camera3, u32 camera4, u32 camera5, u32 camera6, u32 camera7, u32 camera8, u32 camera9, u32 camera10) { *ret = GetScreenToWorldRay(W(Vector2, position0, position1), W(Camera3D, camera0, camera1, camera2, camera3, camera4, camera5, camera6, camera7, camera8, camera9, camera10)); }
 EMSCRIPTEN_KEEPALIVE void w_GetScreenToWorldRayEx(Ray *ret, u32 position0, u32 position1, u32 camera0, u32 camera1, u32 camera2, u32 camera3, u32 camera4, u32 camera5, u32 camera6, u32 camera7, u32 camera8, u32 camera9, u32 camera10, int width, int height) { *ret = GetScreenToWorldRayEx(W(Vector2, position0, position1), W(Camera3D, camera0, camera1, camera2, camera3, camera4, camera5, camera6, camera7, camera8, camera9, camera10), width, height); }
 EMSCRIPTEN_KEEPALIVE int w_GetScreenWidth(void) { return GetScreenWidth(); }
@@ -252,22 +253,22 @@ EMSCRIPTEN_KEEPALIVE int w_GetShaderLocation(u32 shader0, u32 shader1, const cha
 EMSCRIPTEN_KEEPALIVE int w_GetShaderLocationAttrib(u32 shader0, u32 shader1, const char *attribName) { return GetShaderLocationAttrib(W(Shader, shader0, shader1), attribName); }
 EMSCRIPTEN_KEEPALIVE void w_GetShapesTexture(Texture *ret) { *ret = GetShapesTexture(); }
 EMSCRIPTEN_KEEPALIVE void w_GetShapesTextureRectangle(Rectangle *ret) { *ret = GetShapesTextureRectangle(); }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_GetSplinePointBasis(u32 p10, u32 p11, u32 p20, u32 p21, u32 p30, u32 p31, u32 p40, u32 p41, float t) { Vector2 v = GetSplinePointBasis(W(Vector2, p10, p11), W(Vector2, p20, p21), W(Vector2, p30, p31), W(Vector2, p40, p41), t); unsigned long long r; memcpy(&r, &v, 8); return r; }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_GetSplinePointBezierCubic(u32 p10, u32 p11, u32 c20, u32 c21, u32 c30, u32 c31, u32 p40, u32 p41, float t) { Vector2 v = GetSplinePointBezierCubic(W(Vector2, p10, p11), W(Vector2, c20, c21), W(Vector2, c30, c31), W(Vector2, p40, p41), t); unsigned long long r; memcpy(&r, &v, 8); return r; }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_GetSplinePointCatmullRom(u32 p10, u32 p11, u32 p20, u32 p21, u32 p30, u32 p31, u32 p40, u32 p41, float t) { Vector2 v = GetSplinePointCatmullRom(W(Vector2, p10, p11), W(Vector2, p20, p21), W(Vector2, p30, p31), W(Vector2, p40, p41), t); unsigned long long r; memcpy(&r, &v, 8); return r; }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_GetSplinePointLinear(u32 startPos0, u32 startPos1, u32 endPos0, u32 endPos1, float t) { Vector2 v = GetSplinePointLinear(W(Vector2, startPos0, startPos1), W(Vector2, endPos0, endPos1), t); unsigned long long r; memcpy(&r, &v, 8); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_GetSplinePointBasis(u32 p10, u32 p11, u32 p20, u32 p21, u32 p30, u32 p31, u32 p40, u32 p41, float t) { Vector2 v = GetSplinePointBasis(W(Vector2, p10, p11), W(Vector2, p20, p21), W(Vector2, p30, p31), W(Vector2, p40, p41), t); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_GetSplinePointBezierCubic(u32 p10, u32 p11, u32 c20, u32 c21, u32 c30, u32 c31, u32 p40, u32 p41, float t) { Vector2 v = GetSplinePointBezierCubic(W(Vector2, p10, p11), W(Vector2, c20, c21), W(Vector2, c30, c31), W(Vector2, p40, p41), t); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_GetSplinePointCatmullRom(u32 p10, u32 p11, u32 p20, u32 p21, u32 p30, u32 p31, u32 p40, u32 p41, float t) { Vector2 v = GetSplinePointCatmullRom(W(Vector2, p10, p11), W(Vector2, p20, p21), W(Vector2, p30, p31), W(Vector2, p40, p41), t); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_GetSplinePointLinear(u32 startPos0, u32 startPos1, u32 endPos0, u32 endPos1, float t) { Vector2 v = GetSplinePointLinear(W(Vector2, startPos0, startPos1), W(Vector2, endPos0, endPos1), t); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
 EMSCRIPTEN_KEEPALIVE double w_GetTime(void) { return GetTime(); }
 EMSCRIPTEN_KEEPALIVE int w_GetTouchPointCount(void) { return GetTouchPointCount(); }
 EMSCRIPTEN_KEEPALIVE int w_GetTouchPointId(int index) { return GetTouchPointId(index); }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_GetTouchPosition(int index) { Vector2 v = GetTouchPosition(index); unsigned long long r; memcpy(&r, &v, 8); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_GetTouchPosition(int index) { Vector2 v = GetTouchPosition(index); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
 EMSCRIPTEN_KEEPALIVE int w_GetTouchX(void) { return GetTouchX(); }
 EMSCRIPTEN_KEEPALIVE int w_GetTouchY(void) { return GetTouchY(); }
 EMSCRIPTEN_KEEPALIVE int w_GetTraceLogLevel(void) { return GetTraceLogLevel(); }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_GetWindowPosition(void) { Vector2 v = GetWindowPosition(); unsigned long long r; memcpy(&r, &v, 8); return r; }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_GetWindowScaleDPI(void) { Vector2 v = GetWindowScaleDPI(); unsigned long long r; memcpy(&r, &v, 8); return r; }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_GetWorldToScreen(u32 position0, u32 position1, u32 position2, u32 camera0, u32 camera1, u32 camera2, u32 camera3, u32 camera4, u32 camera5, u32 camera6, u32 camera7, u32 camera8, u32 camera9, u32 camera10) { Vector2 v = GetWorldToScreen(W(Vector3, position0, position1, position2), W(Camera3D, camera0, camera1, camera2, camera3, camera4, camera5, camera6, camera7, camera8, camera9, camera10)); unsigned long long r; memcpy(&r, &v, 8); return r; }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_GetWorldToScreen2D(u32 position0, u32 position1, u32 camera0, u32 camera1, u32 camera2, u32 camera3, u32 camera4, u32 camera5) { Vector2 v = GetWorldToScreen2D(W(Vector2, position0, position1), W(Camera2D, camera0, camera1, camera2, camera3, camera4, camera5)); unsigned long long r; memcpy(&r, &v, 8); return r; }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_GetWorldToScreenEx(u32 position0, u32 position1, u32 position2, u32 camera0, u32 camera1, u32 camera2, u32 camera3, u32 camera4, u32 camera5, u32 camera6, u32 camera7, u32 camera8, u32 camera9, u32 camera10, int width, int height) { Vector2 v = GetWorldToScreenEx(W(Vector3, position0, position1, position2), W(Camera3D, camera0, camera1, camera2, camera3, camera4, camera5, camera6, camera7, camera8, camera9, camera10), width, height); unsigned long long r; memcpy(&r, &v, 8); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_GetWindowPosition(void) { Vector2 v = GetWindowPosition(); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_GetWindowScaleDPI(void) { Vector2 v = GetWindowScaleDPI(); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_GetWorldToScreen(u32 position0, u32 position1, u32 position2, u32 camera0, u32 camera1, u32 camera2, u32 camera3, u32 camera4, u32 camera5, u32 camera6, u32 camera7, u32 camera8, u32 camera9, u32 camera10) { Vector2 v = GetWorldToScreen(W(Vector3, position0, position1, position2), W(Camera3D, camera0, camera1, camera2, camera3, camera4, camera5, camera6, camera7, camera8, camera9, camera10)); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_GetWorldToScreen2D(u32 position0, u32 position1, u32 camera0, u32 camera1, u32 camera2, u32 camera3, u32 camera4, u32 camera5) { Vector2 v = GetWorldToScreen2D(W(Vector2, position0, position1), W(Camera2D, camera0, camera1, camera2, camera3, camera4, camera5)); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_GetWorldToScreenEx(u32 position0, u32 position1, u32 position2, u32 camera0, u32 camera1, u32 camera2, u32 camera3, u32 camera4, u32 camera5, u32 camera6, u32 camera7, u32 camera8, u32 camera9, u32 camera10, int width, int height) { Vector2 v = GetWorldToScreenEx(W(Vector3, position0, position1, position2), W(Camera3D, camera0, camera1, camera2, camera3, camera4, camera5, camera6, camera7, camera8, camera9, camera10), width, height); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
 EMSCRIPTEN_KEEPALIVE void w_HideCursor(void) { HideCursor(); }
 EMSCRIPTEN_KEEPALIVE void w_ImageAlphaClear(Image *image, u32 color0, float threshold) { ImageAlphaClear(image, W(Color, color0), threshold); }
 EMSCRIPTEN_KEEPALIVE void w_ImageAlphaCrop(Image *image, float threshold) { ImageAlphaCrop(image, threshold); }
@@ -379,8 +380,8 @@ EMSCRIPTEN_KEEPALIVE void w_LoadImageRaw(Image *ret, const char *fileName, int w
 EMSCRIPTEN_KEEPALIVE void w_LoadMusicStream(Music *ret, const char *fileName) { *ret = LoadMusicStream(fileName); }
 EMSCRIPTEN_KEEPALIVE void w_LoadMusicStreamFromMemory(Music *ret, const char *fileType, const unsigned char *data, int dataSize) { *ret = LoadMusicStreamFromMemory(fileType, data, dataSize); }
 EMSCRIPTEN_KEEPALIVE void w_LoadRenderTexture(RenderTexture *ret, int width, int height) { *ret = LoadRenderTexture(width, height); }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_LoadShader(const char *vsFileName, const char *fsFileName) { Shader v = LoadShader(vsFileName, fsFileName); unsigned long long r; memcpy(&r, &v, 8); return r; }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_LoadShaderFromMemory(const char *vsCode, const char *fsCode) { Shader v = LoadShaderFromMemory(vsCode, fsCode); unsigned long long r; memcpy(&r, &v, 8); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_LoadShader(const char *vsFileName, const char *fsFileName) { Shader v = LoadShader(vsFileName, fsFileName); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_LoadShaderFromMemory(const char *vsCode, const char *fsCode) { Shader v = LoadShaderFromMemory(vsCode, fsCode); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
 EMSCRIPTEN_KEEPALIVE void w_LoadSound(Sound *ret, const char *fileName) { *ret = LoadSound(fileName); }
 EMSCRIPTEN_KEEPALIVE void w_LoadSoundAlias(Sound *ret, u32 source0, u32 source1, u32 source2, u32 source3, u32 source4, u32 source5) { *ret = LoadSoundAlias(W(Sound, source0, source1, source2, source3, source4, source5)); }
 EMSCRIPTEN_KEEPALIVE void w_LoadSoundFromWave(Sound *ret, u32 wave0, u32 wave1, u32 wave2, u32 wave3, u32 wave4) { *ret = LoadSoundFromWave(W(Wave, wave0, wave1, wave2, wave3, wave4)); }
@@ -392,7 +393,7 @@ EMSCRIPTEN_KEEPALIVE void w_LoadWave(Wave *ret, const char *fileName) { *ret = L
 EMSCRIPTEN_KEEPALIVE void w_LoadWaveFromMemory(Wave *ret, const char *fileType, const unsigned char *fileData, int dataSize) { *ret = LoadWaveFromMemory(fileType, fileData, dataSize); }
 EMSCRIPTEN_KEEPALIVE void w_MaximizeWindow(void) { MaximizeWindow(); }
 EMSCRIPTEN_KEEPALIVE int w_MeasureText(const char *text, int fontSize) { return MeasureText(text, fontSize); }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_MeasureTextEx(u32 font0, u32 font1, u32 font2, u32 font3, u32 font4, u32 font5, u32 font6, u32 font7, u32 font8, u32 font9, const char *text, float fontSize, float spacing) { Vector2 v = MeasureTextEx(W(Font, font0, font1, font2, font3, font4, font5, font6, font7, font8, font9), text, fontSize, spacing); unsigned long long r; memcpy(&r, &v, 8); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_MeasureTextEx(u32 font0, u32 font1, u32 font2, u32 font3, u32 font4, u32 font5, u32 font6, u32 font7, u32 font8, u32 font9, const char *text, float fontSize, float spacing) { Vector2 v = MeasureTextEx(W(Font, font0, font1, font2, font3, font4, font5, font6, font7, font8, font9), text, fontSize, spacing); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
 EMSCRIPTEN_KEEPALIVE void w_MinimizeWindow(void) { MinimizeWindow(); }
 EMSCRIPTEN_KEEPALIVE void w_OpenURL(const char *url) { OpenURL(url); }
 EMSCRIPTEN_KEEPALIVE void w_PauseAudioStream(u32 stream0, u32 stream1, u32 stream2, u32 stream3, u32 stream4) { PauseAudioStream(W(AudioStream, stream0, stream1, stream2, stream3, stream4)); }
@@ -474,7 +475,7 @@ EMSCRIPTEN_KEEPALIVE void w_UnloadFont(Font *ret, u32 font0, u32 font1, u32 font
 EMSCRIPTEN_KEEPALIVE void w_UnloadImage(Image *ret, u32 image0, u32 image1, u32 image2, u32 image3, u32 image4) { *ret = UnloadImage(W(Image, image0, image1, image2, image3, image4)); }
 EMSCRIPTEN_KEEPALIVE void w_UnloadMusicStream(Music *ret, u32 music0, u32 music1, u32 music2, u32 music3, u32 music4, u32 music5, u32 music6, u32 music7, u32 music8) { *ret = UnloadMusicStream(W(Music, music0, music1, music2, music3, music4, music5, music6, music7, music8)); }
 EMSCRIPTEN_KEEPALIVE void w_UnloadRenderTexture(RenderTexture *ret, u32 target0, u32 target1, u32 target2, u32 target3, u32 target4, u32 target5, u32 target6, u32 target7, u32 target8, u32 target9, u32 target10) { *ret = UnloadRenderTexture(W(RenderTexture, target0, target1, target2, target3, target4, target5, target6, target7, target8, target9, target10)); }
-EMSCRIPTEN_KEEPALIVE unsigned long long w_UnloadShader(u32 shader0, u32 shader1) { Shader v = UnloadShader(W(Shader, shader0, shader1)); unsigned long long r; memcpy(&r, &v, 8); return r; }
+EMSCRIPTEN_KEEPALIVE u64 w_UnloadShader(u32 shader0, u32 shader1) { Shader v = UnloadShader(W(Shader, shader0, shader1)); u64 r = 0; memcpy(&r, &v, sizeof(v)); return r; }
 EMSCRIPTEN_KEEPALIVE void w_UnloadSound(Sound *ret, u32 sound0, u32 sound1, u32 sound2, u32 sound3, u32 sound4, u32 sound5) { *ret = UnloadSound(W(Sound, sound0, sound1, sound2, sound3, sound4, sound5)); }
 EMSCRIPTEN_KEEPALIVE void w_UnloadSoundAlias(Sound *ret, u32 alias0, u32 alias1, u32 alias2, u32 alias3, u32 alias4, u32 alias5) { *ret = UnloadSoundAlias(W(Sound, alias0, alias1, alias2, alias3, alias4, alias5)); }
 EMSCRIPTEN_KEEPALIVE void w_UnloadTexture(Texture *ret, u32 texture0, u32 texture1, u32 texture2, u32 texture3, u32 texture4) { *ret = UnloadTexture(W(Texture, texture0, texture1, texture2, texture3, texture4)); }

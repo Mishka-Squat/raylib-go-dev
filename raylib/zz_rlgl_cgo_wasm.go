@@ -3,9 +3,9 @@
 //
 // Not available on wasm:
 //   LoadRenderBatch: C.rlLoadRenderBatch: 3D models are not available
-//   UnloadRenderBatch: 3D models are not available
-//   DrawRenderBatch: 3D models are not available
-//   SetRenderBatchActive: 3D models are not available
+//   UnloadRenderBatch: C.rlRenderBatch: 3D models are not available
+//   DrawRenderBatch: C.rlRenderBatch: 3D models are not available
+//   SetRenderBatchActive: C.rlRenderBatch: 3D models are not available
 
 package rl
 

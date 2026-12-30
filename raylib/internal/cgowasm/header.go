@@ -32,7 +32,7 @@ type cFunc struct {
 type cField struct {
 	name string
 	typ  cType
-	n    int // array length, 0 for a plain field
+	n    int // array length, 0 for a plain field, -1 if it is not known
 }
 
 type cStruct struct {
@@ -50,25 +50,32 @@ type header struct {
 var scalars = map[string]int{
 	"int": 4, "unsigned int": 4, "float": 4, "double": 8,
 	"char": 1, "unsigned char": 1, "unsigned short": 2, "bool": 1,
+	"int8_t": 1, "uint8_t": 1, "int16_t": 2, "uint16_t": 2,
+	"int32_t": 4, "uint32_t": 4, "int64_t": 8, "uint64_t": 8,
 }
 
 var goScalar = map[string]string{
 	"int": "int32", "unsigned int": "uint32", "float": "float32", "double": "float64",
 	"char": "int8", "unsigned char": "uint8", "unsigned short": "uint16", "bool": "bool",
+	"int8_t": "int8", "uint8_t": "uint8", "int16_t": "int16", "uint16_t": "uint16",
+	"int32_t": "int32", "uint32_t": "uint32", "int64_t": "int64", "uint64_t": "uint64",
 }
 
 var (
 	reComment = regexp.MustCompile(`(?s)/\*.*?\*/|//[^\n]*`)
-	reFunc    = regexp.MustCompile(`(?m)^(?:RLAPI|RAYGUIAPI) +([^;(]*?[ *])([A-Za-z0-9_]+)\(([^;]*)\);`)
-	reStruct  = regexp.MustCompile(`(?s)typedef struct [A-Za-z0-9_]+ \{(.*?)\}\s*([A-Za-z0-9_]+);`)
-	reEnum    = regexp.MustCompile(`(?s)typedef enum \{.*?\}\s*([A-Za-z0-9_]+);`)
+	reFunc    = regexp.MustCompile(`(?m)^(?:RLAPI|RAYGUIAPI|B2_API) +([^;(]*?[ *])([A-Za-z0-9_]+)\(([^;]*)\);`)
+	reStruct  = regexp.MustCompile(`(?s)typedef struct\s+[A-Za-z0-9_]+\s*\{(.*?)\}\s*([A-Za-z0-9_]+);`)
+	reEnum    = regexp.MustCompile(`typedef enum\s*[A-Za-z0-9_]*\s*\{[^}]*\}\s*([A-Za-z0-9_]+);`)
 	reAlias   = regexp.MustCompile(`(?m)^typedef ([A-Za-z0-9_]+) (\*?)([A-Za-z0-9_]+);`)
-	reArray   = regexp.MustCompile(`^(\w+)\[(\d+)\]$`)
+	reArray   = regexp.MustCompile(`^(\w+)\[(\w+)\]$`)
+	reDefine  = regexp.MustCompile(`(?m)^#define (\w+) (\d+)$`)
+	reFuncPtr = regexp.MustCompile(`\(\s*\*\s*(\w+)\s*\)\s*\(`)
 )
 
 func parseHeaders(paths []string) (*header, error) {
 	h := &header{funcs: map[string]*cFunc{}, structs: map[string]*cStruct{}, alias: map[string]string{}}
 	ptrAlias := map[string]cType{}
+	defines := map[string]int{}
 	var texts []string
 	for _, p := range paths {
 		b, err := os.ReadFile(p)
@@ -77,6 +84,9 @@ func parseHeaders(paths []string) (*header, error) {
 		}
 		t := reComment.ReplaceAllString(strings.ReplaceAll(string(b), "\r\n", "\n"), "")
 		texts = append(texts, t)
+		for _, m := range reDefine.FindAllStringSubmatch(t, -1) {
+			defines[m[1]], _ = strconv.Atoi(m[2])
+		}
 		for _, m := range reEnum.FindAllStringSubmatch(t, -1) {
 			if scalars[m[1]] == 0 { // bool is an enum only before C99
 				h.alias[m[1]] = "int"
@@ -122,6 +132,10 @@ func parseHeaders(paths []string) (*header, error) {
 				if line == "" || strings.HasPrefix(line, "#") {
 					continue
 				}
+				if m := reFuncPtr.FindStringSubmatch(line); m != nil {
+					s.fields = append(s.fields, cField{name: m[1], typ: cType{name: "void", stars: 1}})
+					continue
+				}
 				// "float m0, m4": the type is all but the last word of the first name
 				names := strings.Split(line, ",")
 				i := strings.LastIndexAny(names[0], " *")
@@ -131,7 +145,12 @@ func parseHeaders(paths []string) (*header, error) {
 					f := cField{name: strings.TrimSpace(n), typ: ft}
 					if a := reArray.FindStringSubmatch(f.name); a != nil {
 						f.name = a[1]
-						f.n, _ = strconv.Atoi(a[2])
+						var err error
+						if f.n, err = strconv.Atoi(a[2]); err != nil {
+							if f.n = defines[a[2]]; f.n == 0 {
+								f.n = -1 // not known, and so is the size of the struct
+							}
+						}
 					}
 					s.fields = append(s.fields, f)
 				}
@@ -179,7 +198,7 @@ func (h *header) size(t cType) (size, align int) {
 	align = 1
 	for _, f := range s.fields {
 		n, a := h.size(f.typ)
-		if n == 0 {
+		if n == 0 || f.n < 0 {
 			return 0, 0
 		}
 		align = max(align, a)
