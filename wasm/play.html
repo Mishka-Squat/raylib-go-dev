@@ -9,7 +9,10 @@
 <script src="wasm_exec.js"></script>
 <script src="raylib-go.js"></script>
 <script>
-// play.html?smoke.wasm&-count=1000 runs a program with arguments.
-const [app, ...args] = location.search.slice(1).split("&").map(decodeURIComponent);
-runRaylibGo(app, { canvas: document.getElementById("canvas"), args }).catch(console.error);
+// play.html?smoke.wasm&-count=1000 runs a program with arguments, and
+// play.html?app.wasm&@assets/a.png loads a file for it first; @app.files the
+// files that it lists.
+const [app, ...rest] = location.search.slice(1).split("&").map(decodeURIComponent);
+const args = rest.filter(a => !a.startsWith("@")), files = rest.filter(a => a.startsWith("@")).map(a => a.slice(1));
+runRaylibGo(app, { canvas: document.getElementById("canvas"), args, files }).catch(console.error);
 </script>
