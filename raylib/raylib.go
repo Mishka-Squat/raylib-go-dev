@@ -12,7 +12,6 @@ import (
 	"io"
 	"io/fs"
 	"runtime"
-	"unsafe"
 
 	"gamemath/rect2"
 	"gamemath/vector2"
@@ -39,19 +38,19 @@ type Wave struct {
 	// Number of channels (1-mono, 2-stereo)
 	Channels uint32
 	// Buffer data pointer
-	Data unsafe.Pointer
+	Data Pointer
 }
 
 // NewWave - Returns new Wave
 func NewWave(sampleCount, sampleRate, sampleSize, channels uint32, data []byte) Wave {
-	d := unsafe.Pointer(&data[0])
+	d := bytesPointer(data)
 
 	return Wave{sampleCount, sampleRate, sampleSize, channels, d}
 }
 
 // Checks if wave data is valid (data loaded and parameters)
 func (w Wave) IsValid() bool {
-	return w.Data != nil && // Validate wave data available
+	return !isNil(w.Data) && // Validate wave data available
 		w.FrameCount > 0 && // Validate frame count
 		w.SampleRate > 0 && // Validate sample rate is supported
 		w.SampleSize > 0 && // Validate sample size is supported
@@ -89,12 +88,12 @@ type Music struct {
 	FrameCount uint32
 	Looping    bool
 	CtxType    int32
-	CtxData    unsafe.Pointer
+	CtxData    Pointer
 }
 
 // Checks if a music stream is valid (context and buffers initialized)
 func (m Music) IsValid() bool {
-	return m.CtxData != nil && // Validate context loaded
+	return !isNil(m.CtxData) && // Validate context loaded
 		m.FrameCount > 0 && // Validate audio frame count
 		m.Stream.IsValid() // Validate audio stream
 }
@@ -107,21 +106,20 @@ func (m *Music) Unload() {
 // NOTE: Useful to create custom audio streams not bound to a specific file
 type AudioStream struct {
 	// Buffer
-	Buffer *AudioBuffer
+	Buffer Ptr[AudioBuffer]
 	// Processor
-	Processor *AudioProcessor
+	Processor Ptr[AudioProcessor]
 	// Frequency (samples per second)
 	SampleRate uint32
 	// Bit depth (bits per sample): 8, 16, 32 (24 not supported)
 	SampleSize uint32
 	// Number of channels (1-mono, 2-stereo)
 	Channels uint32
-	_        [4]byte
 }
 
 // Checks if an audio stream is valid (buffers initialized)
 func (s AudioStream) IsValid() bool {
-	return s.Buffer != nil && // Validate stream buffer
+	return !isNil(s.Buffer) && // Validate stream buffer
 		s.SampleRate > 0 && // Validate sample rate is supported
 		s.SampleSize > 0 && // Validate sample size is supported
 		s.Channels > 0 // Validate number of channels supported
@@ -1020,6 +1018,12 @@ func MakeBoundingBox(min, max vector3.Float32) BoundingBox {
 	return BoundingBox{min, max}
 }
 
+// isNil tells whether a pointer of a struct of C is not set.
+func isNil[P comparable](p P) bool {
+	var zero P
+	return p == zero
+}
+
 // Asset implements fs.FS interfaces
 type Asset struct {
 	root string
@@ -1176,215 +1180,6 @@ const (
 	MaxMaterialMaps = 12
 )
 
-// Mesh - Vertex data definning a mesh
-type Mesh struct {
-	// Number of vertices stored in arrays
-	VertexCount int32
-	// Number of triangles stored (indexed or not)
-	TriangleCount int32
-	// Vertex position (XYZ - 3 components per vertex) (shader-location = 0)
-	Vertices *float32
-	// Vertex texture coordinates (UV - 2 components per vertex) (shader-location = 1)
-	Texcoords *float32
-	// Vertex second texture coordinates (useful for lightmaps) (shader-location = 5)
-	Texcoords2 *float32
-	// Vertex normals (XYZ - 3 components per vertex) (shader-location = 2)
-	Normals *float32
-	// Vertex tangents (XYZ - 3 components per vertex) (shader-location = 4)
-	Tangents *float32
-	// Vertex colors (RGBA - 4 components per vertex) (shader-location = 3)
-	Colors *uint8
-	// Vertex indices (in case vertex data comes indexed)
-	Indices *uint16
-	// AnimVertices
-	AnimVertices *float32
-	// AnimNormals
-	AnimNormals *float32
-	// BoneIds
-	BoneIds *int32
-	// BoneWeights
-	BoneWeights *float32
-	// Bones animated transformation matrices
-	BoneMatrices *Matrix
-	// Number of bones
-	BoneCount int32
-	// OpenGL Vertex Array Object id
-	VaoID uint32
-	// OpenGL Vertex Buffer Objects id (7 types of vertex data)
-	VboID *uint32
-}
-
-func (m Mesh) IsValid() bool {
-	if m.Vertices != nil && unsafe.Slice(m.VboID, 1)[0] == 0 {
-		return false
-	} // Vertex position buffer not uploaded to GPU
-	if m.Texcoords != nil && unsafe.Slice(m.VboID, 2)[1] == 0 {
-		return false
-	} // Vertex textcoords buffer not uploaded to GPU
-	if m.Normals != nil && unsafe.Slice(m.VboID, 3)[2] == 0 {
-		return false
-	} // Vertex normals buffer not uploaded to GPU
-	if m.Colors != nil && unsafe.Slice(m.VboID, 4)[3] == 0 {
-		return false
-	} // Vertex colors buffer not uploaded to GPU
-	if m.Tangents != nil && unsafe.Slice(m.VboID, 5)[4] == 0 {
-		return false
-	} // Vertex tangents buffer not uploaded to GPU
-	if m.Texcoords2 != nil && unsafe.Slice(m.VboID, 6)[5] == 0 {
-		return false
-	} // Vertex texcoords2 buffer not uploaded to GPU
-	if m.Indices != nil && unsafe.Slice(m.VboID, 7)[6] == 0 {
-		return false
-	} // Vertex indices buffer not uploaded to GPU
-	if m.BoneIds != nil && unsafe.Slice(m.VboID, 8)[7] == 0 {
-		return false
-	} // Vertex boneIds buffer not uploaded to GPU
-	if m.BoneWeights != nil && unsafe.Slice(m.VboID, 9)[8] == 0 {
-		return false
-	} // Vertex boneWeights buffer not uploaded to GPU
-
-	// NOTE: Some OpenGL versions do not support VAO, so we don't check it
-	//if m.VaoId == 0 { return false; break }
-
-	return true
-}
-
-func (m *Mesh) Unload() {
-	*m = UnloadMesh(*m)
-}
-
-// Material type
-type Material struct {
-	// Shader
-	Shader Shader
-	// Maps
-	Maps *MaterialMap
-	// Generic parameters (if required)
-	Params [4]float32
-}
-
-// IsMaterialValid - Check if a material is valid (shader assigned, map textures loaded in GPU)
-func (m Material) IsValid() bool {
-	result := false
-
-	if m.Maps != nil && // Validate material contain some map
-		m.Shader.IsValid() { // Validate material shader is valid
-		result = true
-	}
-
-	// TODO: Check if available maps contain loaded textures
-
-	return result
-}
-
-func (m *Material) Unload() {
-	*m = UnloadMaterial(*m)
-}
-
-// GetMap - Get pointer to MaterialMap by map type
-func (m Material) GetMap(index int32) *MaterialMap {
-	return (*MaterialMap)(unsafe.Pointer(uintptr(unsafe.Pointer(m.Maps)) + uintptr(index)*unsafe.Sizeof(MaterialMap{})))
-}
-
-// MaterialMap type
-type MaterialMap struct {
-	// Texture
-	Texture Texture2D
-	// Color
-	Color colorex.RGBA
-	// Value
-	Value float32
-}
-
-// Model is struct of model, meshes, materials and animation data
-type Model struct {
-	// Local transform matrix
-	Transform Matrix
-	// Number of meshes
-	MeshCount int32
-	// Number of materials
-	MaterialCount int32
-	// Meshes array (c array)
-	//
-	// Use Model.GetMeshes instead (go slice)
-	Meshes *Mesh
-	// Materials array (c array)
-	//
-	// Use Model.GetMaterials instead (go slice)
-	Materials *Material
-	// Mesh material number
-	MeshMaterial *int32
-	// Number of bones
-	BoneCount int32
-	// Bones information (skeleton) (c array)
-	//
-	// Use Model.GetBones instead (go slice)
-	Bones *BoneInfo
-	// Bones base transformation (pose) (c array)
-	//
-	// Use Model.GetBindPose instead (go slice)
-	BindPose *Transform
-}
-
-func (model Model) IsValid() bool {
-	result := false
-
-	if (model.Meshes != nil) && // Validate model contains some mesh
-		(model.Materials != nil) && // Validate model contains some material (at least default one)
-		(model.MeshMaterial != nil) && // Validate mesh-material linkage
-		(model.MeshCount > 0) && // Validate mesh count
-		(model.MaterialCount > 0) { // Validate material count
-		result = true
-	}
-
-	// NOTE: Many elements could be validated from a model, including every model mesh VAO/VBOs
-	// but some VBOs could not be used, it depends on Mesh vertex data
-	for _, mesh := range model.GetMeshes() {
-		if !mesh.IsValid() {
-			return false
-		}
-	}
-
-	return result
-}
-
-func (m *Model) Unload() {
-	*m = UnloadModel(*m)
-}
-
-// GetMeshes returns the meshes of a model as go slice
-func (m Model) GetMeshes() []Mesh {
-	return unsafe.Slice(m.Meshes, m.MeshCount)
-}
-
-// GetMaterials returns the materials of a model as go slice
-func (m Model) GetMaterials() []Material {
-	return unsafe.Slice(m.Materials, m.MaterialCount)
-}
-
-// GetBones returns the bones information (skeleton) of a model as go slice
-func (m Model) GetBones() []BoneInfo {
-	return unsafe.Slice(m.Bones, m.BoneCount)
-}
-
-// GetBindPose returns the bones base transformation of a model as go slice
-func (m Model) GetBindPose() []Transform {
-	return unsafe.Slice(m.BindPose, m.BoneCount)
-}
-
-// BoneInfo type
-type BoneInfo struct {
-	Name   [32]int8
-	Parent int32
-}
-
-// Transform type
-type Transform struct {
-	Translation vector3.Float32
-	Rotation    Quaternion
-	Scale       vector3.Float32
-}
-
 // Ray type (useful for raycast)
 type Ray struct {
 	// Ray position (origin)
@@ -1396,37 +1191,6 @@ type Ray struct {
 // NewRay - Returns new Ray
 func NewRay(position, direction vector3.Float32) Ray {
 	return Ray{position, direction}
-}
-
-// ModelAnimation type
-type ModelAnimation struct {
-	BoneCount  int32
-	FrameCount int32
-	Bones      *BoneInfo
-	FramePoses **Transform
-	Name       [32]uint8
-}
-
-// GetBones returns the bones information (skeleton) of a ModelAnimation as go slice
-func (m ModelAnimation) GetBones() []BoneInfo {
-	return unsafe.Slice(m.Bones, m.BoneCount)
-}
-
-// GetFramePose returns the Transform for a specific bone at a specific frame
-func (m ModelAnimation) GetFramePose(frame, bone int) Transform {
-	framePoses := unsafe.Slice(m.FramePoses, m.FrameCount)
-	return unsafe.Slice(framePoses[frame], m.BoneCount)[bone]
-}
-
-// GetName returns the ModelAnimation's name as go string
-func (m ModelAnimation) GetName() string {
-	var end int
-	for end = range m.Name {
-		if m.Name[end] == 0 {
-			break
-		}
-	}
-	return string(m.Name[:end])
 }
 
 // RayCollision type - ray hit information
@@ -1462,17 +1226,17 @@ type Shader struct {
 	// Shader program id
 	ID uint32
 	// Shader locations array
-	Locs *int32
+	Locs Ptr[int32]
 }
 
 // NewShader - Returns new Shader
-func NewShader(id uint32, locs *int32) Shader {
+func NewShader(id uint32, locs Ptr[int32]) Shader {
 	return Shader{id, locs}
 }
 
 func (s Shader) IsValid() bool {
 	return s.ID > 0 && // Validate shader id (GPU loaded successfully)
-		s.Locs != nil
+		!isNil(s.Locs)
 }
 
 func (s *Shader) Unload() {
@@ -1481,12 +1245,12 @@ func (s *Shader) Unload() {
 
 // GetLocation - Get shader value's location
 func (s Shader) GetLocation(index int32) int32 {
-	return *(*int32)(unsafe.Pointer(uintptr(unsafe.Pointer(s.Locs)) + uintptr(index*4)))
+	return ptrLoad(s.Locs, index)
 }
 
 // UpdateLocation - Update shader value's location
 func (s *Shader) UpdateLocation(index int32, loc int32) {
-	*(*int32)(unsafe.Pointer(uintptr(unsafe.Pointer(s.Locs)) + uintptr(index*4))) = loc
+	ptrStore(s.Locs, index, loc)
 }
 
 func (s Shader) GetLocationUniform(name string) int32 {
@@ -1534,17 +1298,17 @@ type Font struct {
 	// Characters texture atlas
 	Texture Texture2D
 	// Characters rectangles in texture
-	Recs *rect2.Float32
+	Recs Ptr[rect2.Float32]
 	// Characters info data
-	Glyphs *GlyphInfo
+	Glyphs Ptr[GlyphInfo]
 }
 
 func (f Font) IsValid() bool {
 	return f.Texture.IsValid() && // Validate OpenGL id fot font texture atlas
 		f.BaseSize != 0 && // Validate font size
 		f.GlyphCount != 0 && // Validate font contains some glyph
-		f.Recs != nil && // Validate font recs defining glyphs on texture atlas
-		f.Glyphs != nil // Validate glyph data is loaded
+		!isNil(f.Recs) && // Validate font recs defining glyphs on texture atlas
+		!isNil(f.Glyphs) // Validate glyph data is loaded
 }
 
 func (f *Font) Unload() {
@@ -1566,7 +1330,7 @@ func (f Font) MeasureEx(text string, fontSize float32, spacing float32) vector2.
 }
 
 func (f Font) GetRecs() []rect2.Float32 {
-	return unsafe.Slice(f.Recs, f.GlyphCount)
+	return ptrSlice(f.Recs, f.GlyphCount)
 }
 
 // Font type, includes texture and charSet array data
@@ -1670,7 +1434,7 @@ const (
 // NOTE: Data stored in CPU memory (RAM)
 type Image struct {
 	// Image raw Data
-	Data unsafe.Pointer
+	Data Pointer
 	// Image base width
 	Width int32
 	// Image base height
@@ -1683,14 +1447,14 @@ type Image struct {
 
 // NewImage - Returns new Image
 func NewImage(data []byte, width, height, mipmaps int32, format PixelFormat) *Image {
-	d := unsafe.Pointer(&data[0])
+	d := bytesPointer(data)
 
 	return &Image{d, width, height, mipmaps, format}
 }
 
 // IsImageValid - Check if an image is valid (data and parameters)
 func (image Image) IsValid() bool {
-	return (image.Data != nil) && // Validate pixel data available
+	return !isNil(image.Data) && // Validate pixel data available
 		(image.Width > 0) && // Validate image width
 		(image.Height > 0) && // Validate image height
 		(image.Format > 0) && // Validate image format
@@ -1702,7 +1466,7 @@ func (i *Image) Unload() {
 }
 
 func (t Image) IsNull() bool {
-	return t.Data == nil
+	return isNil(t.Data)
 }
 
 func (t Image) IsReady() bool {
