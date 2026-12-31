@@ -1,4 +1,4 @@
-//go:build darwin && rgfw && !sdl && !sdl3
+//go:build darwin && !ios && rgfw && !sdl && !sdl3
 
 package rl
 
