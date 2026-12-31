@@ -1,20 +1,48 @@
 package rl
 
 import (
+	"fmt"
+
 	"gamemath/vector2"
 	"gamemath/vector3"
 )
 
-// PlasmaBlockSize is the side of a plasma block in fine cells: one zoomed map
-// cell occupies a PlasmaBlockSize by PlasmaBlockSize block.
-const PlasmaBlockSize = 5
+// PlasmaBlock is the square noise field of one block: one zoomed map cell
+// occupies a Size by Size block of fine cells. NewPlasmaBlock and
+// NewPerlinBlock normalize its values to [0, 1].
+type PlasmaBlock struct {
+	size   int
+	values []float32
+}
 
-// PlasmaBlockCenter is the center subcell of a plasma block.
-const PlasmaBlockCenter = PlasmaBlockSize / 2
+func makePlasmaBlock(size int) PlasmaBlock {
+	return PlasmaBlock{size: size, values: make([]float32, size*size)}
+}
 
-// PlasmaBlock is the PlasmaBlockSize by PlasmaBlockSize noise field of one
-// block. Its values are normalized to [0, 1].
-type PlasmaBlock [PlasmaBlockSize][PlasmaBlockSize]float32
+// Size is the side of the block in fine cells.
+func (b PlasmaBlock) Size() int { return b.size }
+
+// At is the noise value of the subcell (x, y).
+func (b PlasmaBlock) At(x, y int) float32 { return b.values[y*b.size+x] }
+
+func (b PlasmaBlock) set(x, y int, v float32) { b.values[y*b.size+x] = v }
+
+// normalize stretches the values to [0, 1]. A constant field becomes zero.
+func (b PlasmaBlock) normalize() {
+	mn, mx := b.values[0], b.values[0]
+	for _, v := range b.values {
+		mn = min(mn, v)
+		mx = max(mx, v)
+	}
+	span := mx - mn
+	if span <= 0 {
+		clear(b.values)
+		return
+	}
+	for i, v := range b.values {
+		b.values[i] = (v - mn) / span
+	}
+}
 
 // plasmaBaseSeed is the fixed seed of the plasma fill. The world does not
 // store a seed, so a block's seed mixes this constant with the block
@@ -41,81 +69,69 @@ func plasmaSeedAt(block_xy vector2.Int) uint64 {
 		uint64(uint32(block_xy.Y))*0xBF58476D1CE4E5B9
 }
 
-// newPlasmaBlock builds the diamond-square field of one block: the corners
-// are random, then every midpoint is the average of its known neighbours plus
-// a random displacement that halves every subdivision step.
-func newPlasmaBlock(seed uint64) (g PlasmaBlock) {
-	r := plasmaRandom(seed)
-	g[0][0] = r.next()
-	g[0][PlasmaBlockSize-1] = r.next()
-	g[PlasmaBlockSize-1][0] = r.next()
-	g[PlasmaBlockSize-1][PlasmaBlockSize-1] = r.next()
+// NewPlasmaBlock builds the random diamond-square field of one block: the
+// corners are random, then every midpoint is the average of its known
+// neighbours plus a random displacement that halves every subdivision step.
+// The subdivision needs a block_size of 2^n+1: 3, 5, 9, 17...; it panics on
+// any other.
+func NewPlasmaBlock(block_xy vector2.Int, block_size int) PlasmaBlock {
+	last := block_size - 1
+	if last < 2 || last&(last-1) != 0 {
+		panic(fmt.Sprintf("rl: plasma block size %d is not 2^n+1 with n >= 1", block_size))
+	}
 
-	for size := PlasmaBlockSize - 1; size >= 2; size /= 2 {
-		half := size / 2
-		amp := float32(size) / float32(PlasmaBlockSize-1)
+	b := makePlasmaBlock(block_size)
+	r := plasmaRandom(plasmaSeedAt(block_xy))
+	b.set(0, 0, r.next())
+	b.set(last, 0, r.next())
+	b.set(0, last, r.next())
+	b.set(last, last, r.next())
+
+	for step := last; step >= 2; step /= 2 {
+		half := step / 2
+		amp := float32(step) / float32(last)
 
 		// Square step: the center of every square is the average of its
 		// four corners plus a random displacement.
-		for y := 0; y+size < PlasmaBlockSize; y += size {
-			for x := 0; x+size < PlasmaBlockSize; x += size {
-				g[y+half][x+half] = (g[y][x]+g[y][x+size]+g[y+size][x]+g[y+size][x+size])*0.25 +
-					(r.next()-0.5)*amp
+		for y := 0; y < last; y += step {
+			for x := 0; x < last; x += step {
+				sum := b.At(x, y) + b.At(x+step, y) + b.At(x, y+step) + b.At(x+step, y+step)
+				b.set(x+half, y+half, sum*0.25+(r.next()-0.5)*amp)
 			}
 		}
 
 		// Diamond step: the midpoint of every edge is the average of its
 		// already known neighbours plus a random displacement. Border
 		// midpoints average only the neighbours inside the block.
-		for y := range PlasmaBlockSize {
-			for x := range PlasmaBlockSize {
-				if !((x%size == half && y%size == 0) || (y%size == half && x%size == 0)) {
+		for y := range block_size {
+			for x := range block_size {
+				if !((x%step == half && y%step == 0) || (y%step == half && x%step == 0)) {
 					continue
 				}
 				sum, n := float32(0), 0
 				if x >= half {
-					sum += g[y][x-half]
+					sum += b.At(x-half, y)
 					n++
 				}
-				if x+half < PlasmaBlockSize {
-					sum += g[y][x+half]
+				if x+half < block_size {
+					sum += b.At(x+half, y)
 					n++
 				}
 				if y >= half {
-					sum += g[y-half][x]
+					sum += b.At(x, y-half)
 					n++
 				}
-				if y+half < PlasmaBlockSize {
-					sum += g[y+half][x]
+				if y+half < block_size {
+					sum += b.At(x, y+half)
 					n++
 				}
-				g[y][x] = sum/float32(n) + (r.next()-0.5)*amp
+				b.set(x, y, sum/float32(n)+(r.next()-0.5)*amp)
 			}
 		}
 	}
 
-	mn, mx := g[0][0], g[0][0]
-	for y := range PlasmaBlockSize {
-		for x := range PlasmaBlockSize {
-			mn = min(mn, g[y][x])
-			mx = max(mx, g[y][x])
-		}
-	}
-	span := mx - mn
-	if span <= 0 {
-		return g // a constant field but not a real plasma field; keep zero
-	}
-	for y := range PlasmaBlockSize {
-		for x := range PlasmaBlockSize {
-			g[y][x] = (g[y][x] - mn) / span
-		}
-	}
-	return g
-}
-
-// NewPlasmaBlock builds the random diamond-square field of one block.
-func NewPlasmaBlock(block_xy vector2.Int) PlasmaBlock {
-	return newPlasmaBlock(plasmaSeedAt(block_xy))
+	b.normalize()
+	return b
 }
 
 // plasmaNoiseScale is the Perlin noise frequency in fine map cells, the same
@@ -127,50 +143,36 @@ const plasmaNoiseScale float32 = 0.13
 const plasmaNoisePlane float32 = 1
 
 // NewPerlinBlock builds the Perlin noise field of one block. This is the
-// separate alternative to the random diamond-square NewPlasmaBlock.
-func NewPerlinBlock(block_xy vector2.Int) (g PlasmaBlock) {
-	origin := block_xy.ScaleI(PlasmaBlockSize)
-	mn, mx := float32(0), float32(0)
-	for y := range PlasmaBlockSize {
-		for x := range PlasmaBlockSize {
-			v := GenPerlinNoise3(vector3.Make(
+// separate alternative to the random diamond-square NewPlasmaBlock; it takes
+// any positive block_size.
+func NewPerlinBlock(block_xy vector2.Int, block_size int) PlasmaBlock {
+	b := makePlasmaBlock(block_size)
+	origin := block_xy.ScaleI(block_size)
+	for y := range block_size {
+		for x := range block_size {
+			b.set(x, y, GenPerlinNoise3(vector3.Make(
 				float32(origin.X+x)*plasmaNoiseScale,
 				float32(origin.Y+y)*plasmaNoiseScale,
 				plasmaNoisePlane,
-			)) / PerlinNoizeMagnitude
-			g[y][x] = v
-			if x == 0 && y == 0 {
-				mn, mx = v, v
-			} else {
-				mn = min(mn, v)
-				mx = max(mx, v)
-			}
+			))/PerlinNoizeMagnitude)
 		}
 	}
-	span := mx - mn
-	if span <= 0 {
-		return PlasmaBlock{}
-	}
-	for y := range PlasmaBlockSize {
-		for x := range PlasmaBlockSize {
-			g[y][x] = (g[y][x] - mn) / span
-		}
-	}
-	return g
+	b.normalize()
+	return b
 }
 
-// PlasmaFraction is the position of subcell i in [0, 1] inside its block: the
-// center of the subcell, so the first and the last one never sit on an edge.
-func PlasmaFraction(i int) float32 {
-	return (float32(i) + 0.5) / float32(PlasmaBlockSize)
+// PlasmaFraction is the position of subcell i in [0, 1] inside a block of
+// block_size: the center of the subcell, so the first and the last one never sit on an edge.
+func PlasmaFraction(i, block_size int) float32 {
+	return (float32(i) + 0.5) / float32(block_size)
 }
 
 // PlasmaCenteredFraction is the subcell position relative to the center of
 // its source block, in source-cell units: negative - left/up of the center,
 // positive - right/down. The source tile occupies the whole block, so its
-// center lies in the middle of the PlasmaBlockSize by PlasmaBlockSize block.
-func PlasmaCenteredFraction(i int) float32 {
-	return PlasmaFraction(i) - 0.5
+// center lies in the middle of the block.
+func PlasmaCenteredFraction(i, block_size int) float32 {
+	return PlasmaFraction(i, block_size) - 0.5
 }
 
 // PlasmaPickCorner picks one of the four neighbouring source cells of a
@@ -200,8 +202,8 @@ func clampCell(v, size int) int {
 
 // PlasmaBlockSource is the source cell of subcell sub of the block block_xy.
 func PlasmaBlockSource(block PlasmaBlock, block_xy, sub, source_size vector2.Int) vector2.Int {
-	fx := PlasmaCenteredFraction(sub.X)
-	fy := PlasmaCenteredFraction(sub.Y)
+	fx := PlasmaCenteredFraction(sub.X, block.Size())
+	fy := PlasmaCenteredFraction(sub.Y, block.Size())
 	x0, y0 := block_xy.X, block_xy.Y
 	if fx < 0 {
 		x0--
@@ -211,79 +213,85 @@ func PlasmaBlockSource(block PlasmaBlock, block_xy, sub, source_size vector2.Int
 		y0--
 		fy += 1
 	}
-	dx, dy := PlasmaPickCorner(block[sub.Y][sub.X], fx, fy)
+	dx, dy := PlasmaPickCorner(block.At(sub.X, sub.Y), fx, fy)
 	return vector2.MakeInt(
 		clampCell(x0+dx, source_size.X),
 		clampCell(y0+dy, source_size.Y),
 	)
 }
 
-func upscale(blockAt func(vector2.Int) PlasmaBlock, source_size vector2.Int, visit func(tile_xy, source_xy vector2.Int)) {
+// blockMaker is NewPlasmaBlock or NewPerlinBlock.
+type blockMaker func(block_xy vector2.Int, block_size int) PlasmaBlock
+
+func (newBlock blockMaker) upscale(source_size vector2.Int, block_size int, visit func(tile_xy, source_xy vector2.Int)) {
 	for by := range source_size.Y {
 		for bx := range source_size.X {
-			upscaleBlock(blockAt, vector2.MakeInt(bx, by), source_size, visit)
+			newBlock.upscaleBlock(vector2.MakeInt(bx, by), source_size, block_size, visit)
 		}
 	}
 }
 
-func upscaleBlock(blockAt func(vector2.Int) PlasmaBlock, block_xy, source_size vector2.Int, visit func(tile_xy, source_xy vector2.Int)) {
-	block := blockAt(block_xy)
-	origin := block_xy.ScaleI(PlasmaBlockSize)
-	for j := range PlasmaBlockSize {
-		for i := range PlasmaBlockSize {
+func (newBlock blockMaker) upscaleBlock(block_xy, source_size vector2.Int, block_size int, visit func(tile_xy, source_xy vector2.Int)) {
+	block := newBlock(block_xy, block_size)
+	origin := block_xy.ScaleI(block_size)
+	for j := range block_size {
+		for i := range block_size {
 			sub := vector2.MakeInt(i, j)
 			visit(origin.Add(sub), PlasmaBlockSource(block, block_xy, sub, source_size))
 		}
 	}
 }
 
-// PlasmaUpscale walks every cell of the zoomed grid of source_size and gives
-// it the source cell the random plasma block chose for it. Each source block
-// builds its plasma field once.
-func PlasmaUpscale(source_size vector2.Int, visit func(tile_xy, source_xy vector2.Int)) {
-	upscale(NewPlasmaBlock, source_size, visit)
-}
-
-// PerlinUpscale is PlasmaUpscale with the Perlin noise field instead of the
-// random diamond-square plasma field.
-func PerlinUpscale(source_size vector2.Int, visit func(tile_xy, source_xy vector2.Int)) {
-	upscale(NewPerlinBlock, source_size, visit)
-}
-
-// PlasmaUpscaleBlock is PlasmaUpscale for the cells of one block.
-func PlasmaUpscaleBlock(block_xy, source_size vector2.Int, visit func(tile_xy, source_xy vector2.Int)) {
-	upscaleBlock(NewPlasmaBlock, block_xy, source_size, visit)
-}
-
-// PerlinUpscaleBlock is PerlinUpscale for the cells of one block.
-func PerlinUpscaleBlock(block_xy, source_size vector2.Int, visit func(tile_xy, source_xy vector2.Int)) {
-	upscaleBlock(NewPerlinBlock, block_xy, source_size, visit)
-}
-
-func zoomSource(blockAt func(vector2.Int) PlasmaBlock, tile_xy, source_size vector2.Int) vector2.Int {
-	block_xy := vector2.MakeInt(tile_xy.X/PlasmaBlockSize, tile_xy.Y/PlasmaBlockSize)
+func (newBlock blockMaker) zoomSource(tile_xy, source_size vector2.Int, block_size int) vector2.Int {
+	block_xy := vector2.MakeInt(tile_xy.X/block_size, tile_xy.Y/block_size)
 	return PlasmaBlockSource(
-		blockAt(block_xy),
+		newBlock(block_xy, block_size),
 		block_xy,
-		vector2.MakeInt(tile_xy.X%PlasmaBlockSize, tile_xy.Y%PlasmaBlockSize),
+		vector2.MakeInt(tile_xy.X%block_size, tile_xy.Y%block_size),
 		source_size,
 	)
 }
 
+// PlasmaUpscale walks every cell of the grid of source_size zoomed block_size
+// times and gives it the source cell the random plasma block chose for it.
+// Each source block builds its plasma field once. See NewPlasmaBlock for the
+// sizes a block can have.
+func PlasmaUpscale(source_size vector2.Int, block_size int, visit func(tile_xy, source_xy vector2.Int)) {
+	blockMaker(NewPlasmaBlock).upscale(source_size, block_size, visit)
+}
+
+// PerlinUpscale is PlasmaUpscale with the Perlin noise field instead of the
+// random diamond-square plasma field.
+func PerlinUpscale(source_size vector2.Int, block_size int, visit func(tile_xy, source_xy vector2.Int)) {
+	blockMaker(NewPerlinBlock).upscale(source_size, block_size, visit)
+}
+
+// PlasmaUpscaleBlock is PlasmaUpscale for the cells of one block.
+func PlasmaUpscaleBlock(block_xy, source_size vector2.Int, block_size int, visit func(tile_xy, source_xy vector2.Int)) {
+	blockMaker(NewPlasmaBlock).upscaleBlock(block_xy, source_size, block_size, visit)
+}
+
+// PerlinUpscaleBlock is PerlinUpscale for the cells of one block.
+func PerlinUpscaleBlock(block_xy, source_size vector2.Int, block_size int, visit func(tile_xy, source_xy vector2.Int)) {
+	blockMaker(NewPerlinBlock).upscaleBlock(block_xy, source_size, block_size, visit)
+}
+
 // PlasmaZoomSource returns the source cell whose terrain fills the zoomed cell
 // tile_xy of a map of source_size with the random plasma field.
-func PlasmaZoomSource(tile_xy, source_size vector2.Int) vector2.Int {
-	return zoomSource(NewPlasmaBlock, tile_xy, source_size)
+func PlasmaZoomSource(tile_xy, source_size vector2.Int, block_size int) vector2.Int {
+	return blockMaker(NewPlasmaBlock).zoomSource(tile_xy, source_size, block_size)
 }
 
 // PerlinZoomSource is PlasmaZoomSource with the Perlin noise field.
-func PerlinZoomSource(tile_xy, source_size vector2.Int) vector2.Int {
-	return zoomSource(NewPerlinBlock, tile_xy, source_size)
+func PerlinZoomSource(tile_xy, source_size vector2.Int, block_size int) vector2.Int {
+	return blockMaker(NewPerlinBlock).zoomSource(tile_xy, source_size, block_size)
 }
 
-// PlasmaBlockCell is the center cell of the source cell's block. The centered
-// plasma interpolation gives the block's own cell the whole mixing weight
-// there, so units, colonies and rivers stay on their terrain.
-func PlasmaBlockCell(save_xy vector2.Int) vector2.Int {
-	return save_xy.ScaleI(PlasmaBlockSize).AddXY(PlasmaBlockCenter, PlasmaBlockCenter)
+// PlasmaBlockCell is the center cell of the source cell's block of an odd
+// block_size. The centered plasma interpolation gives the block's own cell the
+// whole mixing weight there, so units, colonies and rivers stay on their
+// terrain.
+func PlasmaBlockCell(source_xy vector2.Int, block_size int) vector2.Int {
+	center := block_size / 2
+	return source_xy.ScaleI(block_size).AddXY(center, center)
 }
