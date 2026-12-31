@@ -1,0 +1,29 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>raylib.wasm</title>
+<canvas id="canvas" width="640" height="360"></canvas>
+<pre id="log"></pre>
+<script src="raylib.js"></script>
+<script>
+// raylib and raygui without Go: a filled canvas, a shape, a text and a button.
+const log = s => document.getElementById("log").textContent += s + "\n";
+createRaylib({ canvas: document.getElementById("canvas"), print: log, printErr: log }).then(m => {
+	const bytes = b => { const p = m._malloc(b.length); m.HEAPU8.set(b, p); return p; };
+	const color = (r, g, b) => bytes([r, g, b, 255]);
+	const back = color(24, 48, 96), front = color(240, 200, 80);
+	const rect = bytes(new Uint8Array(new Float32Array([240, 200, 160, 40]).buffer));
+	const title = m.stringToNewUTF8("raylib.wasm"), text = m.stringToNewUTF8("raygui");
+
+	m._InitWindow(640, 360, title);
+	(function frame() {
+		m._BeginDrawing();
+		m._ClearBackground(back);
+		m._DrawRectangle(40, 40, 120, 80, front);
+		m._DrawText(title, 200, 60, 40, front);
+		if (m._GuiButton(rect, text)) log("clicked");
+		m._EndDrawing();
+		requestAnimationFrame(frame);
+	})();
+	globalThis.mod = m;
+});
+</script>
